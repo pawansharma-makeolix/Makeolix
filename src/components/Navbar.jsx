@@ -207,6 +207,9 @@ const navItems = [
       { label: "WEB DEV", href: "/pricing/web-development" },
 
       { label: "AEO + GEO", href: "/pricing/aeo-geo" },
+      {
+      label: "Virtual Assistant ", href: "/virtual-assistant"
+      }
     ],
   },
   // {name: "Dropshipping", href: "/dropshipping"},

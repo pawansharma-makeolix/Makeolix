@@ -11,13 +11,11 @@ import FAQSection from "../components/FAQSection";
 import Achievements from "../components/Achievements";
 import BlogSection from "../components/BlogSection";
 import { TestimonialData } from "../components/data/TestimonialData";
-import StaggerTestimonials from "../components/StaggerTestimonials";
 import UltraFooter from "../components/UltraFooter";
 import CTAMarquee from "../components/CTAMarquee";
 import GoogleReviewsWidget from "../components/GoogleReviewsWidget";
 import SeoMetaDesc from "../components/SeoMetaDesc";
-import HalloweenHero from "../components/HalloweenHero";
-import BlackFridayHero from "../components/BlackFridayHero";
+
 const Home = () => {
   const stats = [
     {
@@ -60,9 +58,8 @@ const Home = () => {
         description="Partner with MakeOlix for expert SEO, PPC, social media marketing, website development, and branding services that help businesses generate more traffic, leads, and sales."
       ></SeoMetaDesc>
       <Navbar />
-      {/* <Hero /> */}
-      <BlackFridayHero></BlackFridayHero>
-      {/* <HalloweenHero></HalloweenHero> */}
+      <Hero />
+    
       <Trusted></Trusted>
     <About></About>
 

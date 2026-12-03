@@ -195,15 +195,14 @@ export default function VirtualAssistantServices() {
 
                 {/* Pricing Row */}
                 <div className="relative z-10 mt-3.5 flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center rounded-full border border-[var(--blue-3)]/35 bg-[var(--blue-1)]/35 px-3.5 py-1 text-xs font-semibold tracking-wide text-[var(--white)] transition-colors duration-300 group-hover:border-[var(--blue-3)]/65 sm:text-[13px]">
+                  <span className="inline-flex items-center rounded-full border border-[var(--blue-3)]/35 bg-[var(--blue-1)]/35 px-3.5 py-1 text-xs font-semibold tracking-wide text-[var(--white)] transition-colors duration-300 group-hover:border-[var(--blue-3)]/65 sm:text-[28px]">
                     {category.weeklyPrice}
                   </span>
-                  <span className="inline-flex items-center rounded-full border border-[var(--white)]/12 bg-[var(--bg-main)]/60 px-3.5 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors duration-300 group-hover:border-[var(--blue-3)]/40 group-hover:text-[var(--white)] sm:text-[13px]">
+                  <span className="inline-flex items-center rounded-full border border-[var(--white)]/12 bg-[var(--bg-main)]/60 px-3.5 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors duration-300 group-hover:border-[var(--blue-3)]/40 group-hover:text-[var(--white)] sm:text-[20px]">
                     {category.monthlyPrice}
                   </span>
                 </div>
               </div>
-
               {/* Animated Divider */}
               <div className="relative mb-6 h-px w-full bg-[var(--white)]/10">
                 <div className="absolute left-0 top-0 h-px w-12 bg-[var(--blue-3)] transition-all duration-700 group-hover:w-1/2" />
