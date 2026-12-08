@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import Button from "../components/Button";
-
+import { formatPrice } from "../components/data/currency";
 const CONTACT_URL = "/contact";
 
 
@@ -46,15 +46,15 @@ const FeatureRow = ({ label, included, index }) => (
       display: "flex",
       alignItems: "flex-start",
       gap: "8px",
-      fontSize: "12px",
+      fontSize: "14px",
       lineHeight: 1.55,
       padding: "2.5px 0",
       color:
         included === false
-          ? "rgba(255,255,255,0.22)"
+          ? "rgb(255,255,255)"
           : included === "conditional"
-            ? "rgba(255,255,255,0.48)"
-            : "rgba(255,255,255,0.84)",
+            ? "rgb(255,255,255)"
+            : "rgb(255,255,255)",
     }}
   >
     <span
@@ -134,17 +134,26 @@ export const PricingCard = ({
   onToggle,
   buttonWidth,
   visibleSections = [],
-  alwaysExpanded = false, // NEW — default: false (pehle jaisa)
+  alwaysExpanded = false,
+    currency = "USD",
+ // NEW — default: false (pehle jaisa)
 }) => {
   const cardRef = useRef(null);
   const inView = useInView(cardRef, { once: true, margin: "-40px" });
 
-  const savePct = originalPrice
+const convertedCurrentPrice = formatPrice(currentPrice, currency);
+
+const convertedOriginalPrice = originalPrice
+  ? formatPrice(originalPrice, currency)
+  : null;
+
+const savePct =
+  originalPrice && Number(currentPrice.replace(/[^0-9.]/g, "")) > 0
     ? Math.round(
         (1 -
-          parseFloat(currentPrice.replace("$", "")) /
-            parseFloat(originalPrice.replace("$", ""))) *
-          100,
+          Number(currentPrice.replace(/[^0-9.]/g, "")) /
+            Number(originalPrice.replace(/[^0-9.]/g, ""))) *
+          100
       )
     : null;
 
@@ -310,7 +319,7 @@ export const PricingCard = ({
               color: "var(--blue-3)",
             }}
           >
-            {currentPrice}
+{convertedCurrentPrice}
           </span>
           {originalPrice && (
             <span
@@ -320,7 +329,7 @@ export const PricingCard = ({
                 textDecoration: "line-through",
               }}
             >
-              {originalPrice}
+              {convertedOriginalPrice}
             </span>
           )}
           <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)" }}>
@@ -523,7 +532,14 @@ export const PricingSection = ({
   alwaysExpanded = false, // NEW — sab cards pe apply hoga
 }) => {
   const [allExpanded, setAllExpanded] = useState(false);
+const [currency, setCurrency] = useState("USD");
 
+const currencyTabs = [
+  { label: "US", value: "USD" },
+  { label: "AED", value: "AED" },
+  { label: "CAD", value: "CAD" },
+  { label: "GBP", value: "GBP" },
+];
   return (
     <div
       style={{
@@ -618,6 +634,60 @@ export const PricingSection = ({
           </motion.div>
         </div>
 
+{/* Currency Selector */}
+<motion.div
+  initial={{ opacity: 0, y: 12 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: 0.35, duration: 0.4 }}
+  style={{
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: "14px",
+    flexWrap: "wrap",
+    margin: "0 auto 22px",
+    maxWidth: "850px",
+    padding: "0 10px",
+  }}
+>
+  {currencyTabs.map((tab) => {
+    const isActive = currency === tab.value;
+
+    return (
+      <motion.button
+        key={tab.value}
+        type="button"
+        onClick={() => setCurrency(tab.value)}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
+        aria-pressed={isActive}
+        style={{
+          minWidth: "145px",
+          padding: "10px 22px",
+          borderRadius: "50px",
+          border: isActive
+            ? "1.5px solid var(--blue-3)"
+            : "1.5px solid rgba(17,138,178,0.3)",
+          background: isActive
+            ? "linear-gradient(120deg, var(--blue-1), var(--blue-2))"
+            : "rgba(5,25,35,0.65)",
+          color: "#fff",
+          fontSize: "15px",
+          fontWeight: 700,
+          letterSpacing: "0.04em",
+          cursor: "pointer",
+          boxShadow: isActive
+            ? "0 0 20px rgba(17,138,178,0.22)"
+            : "none",
+          transition: "all 0.25s ease",
+        }}
+      >
+        {tab.label}
+      </motion.button>
+    );
+  })}
+</motion.div>
+
         <div
           style={{
             display: "flex",
@@ -662,6 +732,7 @@ export const PricingSection = ({
                 alwaysExpanded={alwaysExpanded}
                 // fullWidth card ke andar bhi maxWidth hata do
                 {...(fullWidth ? { style: { maxWidth: "100%" } } : {})}
+                currency={currency}
               />
             </motion.div>
           ))}

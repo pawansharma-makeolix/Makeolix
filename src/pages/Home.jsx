@@ -15,6 +15,7 @@ import UltraFooter from "../components/UltraFooter";
 import CTAMarquee from "../components/CTAMarquee";
 import GoogleReviewsWidget from "../components/GoogleReviewsWidget";
 import SeoMetaDesc from "../components/SeoMetaDesc";
+import ChristmasEveHero from "../components/ChristmasEveHero";
 
 const Home = () => {
   const stats = [
@@ -59,6 +60,7 @@ const Home = () => {
       ></SeoMetaDesc>
       <Navbar />
       <Hero />
+      {/* <ChristmasEveHero></ChristmasEveHero> */}
     
       <Trusted></Trusted>
     <About></About>
@@ -84,3 +86,9 @@ const Home = () => {
 };
 
 export default Home;
+
+
+
+
+
+

@@ -27,6 +27,8 @@ const SmoPackages = () => {
         title="SMO Packages"
         subtitle="Best for ranking"
         alwaysExpanded={true}
+          currency="USD"   // NEW
+
         
       ></PriceSection>
       <CTAMarquee></CTAMarquee>

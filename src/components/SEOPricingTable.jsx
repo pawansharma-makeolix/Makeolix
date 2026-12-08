@@ -519,9 +519,9 @@ function PricingRow({ row, index, isEven }) {
       {/* Description */}
       <td style={{ padding: "15px 16px", verticalAlign: "top" }}>
         <motion.p
-          animate={{ opacity: hovered ? 0.9 : 0.5 }}
+          animate={{ opacity: hovered ? 0.9 : 1 }}
           transition={{ duration: 0.18 }}
-          style={{ fontSize: 14, lineHeight: 1.65, color: "#8a9eb0", margin: 0 }}
+          style={{ fontSize: 14, lineHeight: 1.65, color: "#ffffff", margin: 0 }}
         >
           {row.description}
         </motion.p>
