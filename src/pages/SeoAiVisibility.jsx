@@ -22,6 +22,7 @@ const SeoAiVisibility = () => {
         subtitle="Best for ranking"
         alwaysExpanded={true}
         buttonWidth="220px"
+        currency="USD" 
       ></PriceSection>
       <CTAMarquee></CTAMarquee>
       <UltraFooter></UltraFooter>

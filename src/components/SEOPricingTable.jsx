@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-
+import { CURRENCY_CONFIG, convertPrice } from "../components/data/currency";
 const pricingData = {
   title: "PRICING",
   price: "$1000",
@@ -299,20 +299,60 @@ function Particles() {
 }
 
 /* counting price animation */
-function AnimatedPrice({ value }) {
-  const target = parseInt(value.replace(/\D/g, ""));
+/* counting price animation with currency support */
+function AnimatedPrice({ value, currency }) {
+  const convertedPrice = convertPrice(value, currency);
+  const target = Math.round(convertedPrice ?? 0);
+
   const [count, setCount] = useState(0);
+
   useEffect(() => {
     let cur = 0;
-    const step = Math.ceil(target / 45);
+
+    setCount(0);
+
+    const step = Math.max(1, Math.ceil(target / 45));
+
     const id = setInterval(() => {
       cur += step;
-      if (cur >= target) { setCount(target); clearInterval(id); }
-      else setCount(cur);
+
+      if (cur >= target) {
+        setCount(target);
+        clearInterval(id);
+      } else {
+        setCount(cur);
+      }
     }, 28);
+
     return () => clearInterval(id);
   }, [target]);
-  return <>${count}</>;
+
+  const config = CURRENCY_CONFIG[currency];
+  const isCurrencyCode = currency === "AED" || currency === "CAD";
+
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "baseline",
+        gap: isCurrencyCode ? 6 : 2,
+      }}
+    >
+      <span
+        style={{
+          fontSize: isCurrencyCode ? 17 : 44,
+          fontWeight: 900,
+          lineHeight: 1,
+        }}
+      >
+        {config.symbol}
+      </span>
+
+      <span>
+        {count.toLocaleString("en-US")}
+      </span>
+    </span>
+  );
 }
 
 /* duration badge */
@@ -540,6 +580,14 @@ function PricingRow({ row, index, isEven }) {
 
 /* ── MAIN COMPONENT ── */
 export default function SEOPricingTable() {
+  const [currency, setCurrency] = useState("USD");
+
+const currencyTabs = [
+  { label: "US / USD", value: "USD" },
+  { label: "AED", value: "AED" },
+  { label: "CAD", value: "CAD" },
+  { label: "GBP", value: "GBP" },
+];
   let idx = 0;
   const totalRows = pricingData.sections.reduce((a, s) => a + s.rows.length, 0);
 
@@ -577,40 +625,86 @@ export default function SEOPricingTable() {
             style={{ height: 1, background: "linear-gradient(90deg,transparent,#118ab2,transparent)" }}
           />
         </div>
+{/* COUNTRY / CURRENCY SELECTOR */}
+<motion.div
+  initial={{ opacity: 0, y: 12 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: 0.45, duration: 0.5 }}
+  style={{
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+    margin: "0 auto 24px",
+    padding: 6,
+    width: "fit-content",
+    maxWidth: "100%",
+    borderRadius: 14,
+    background: "#051923",
+    border: "1px solid #00509d33",
+    boxShadow: "0 8px 30px #00000025",
+    position: "relative",
+    zIndex: 2,
+  }}
+>
+  {currencyTabs.map((tab) => {
+    const isActive = currency === tab.value;
 
-        {/* price pill */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.75, y: 14 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.55, type: "spring", stiffness: 220, damping: 16 }}
-          style={{
-            display: "inline-flex",
-            alignItems: "baseline",
-            gap: 5,
-            padding: "12px 32px",
-            borderRadius: 16,
-            background: "linear-gradient(135deg,#003863,#001c35)",
-            border: "1px solid #00509d55",
-            position: "relative",
-          }}
-        >
-          {/* pulse ring */}
-          <motion.div
-            animate={{ scale: [1, 1.08, 1], opacity: [0.35, 0, 0.35] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-            style={{
-              position: "absolute",
-              inset: -6,
-              borderRadius: 22,
-              border: "1px solid #118ab244",
-              pointerEvents: "none",
-            }}
-          />
-          <span style={{ fontSize: 44, fontWeight: 900, color: "#118ab2", lineHeight: 1 }}>
-            <AnimatedPrice value={pricingData.price} />
-          </span>
-          <span style={{ fontSize: 14, color: "#6a8090", fontWeight: 500 }}>/month</span>
-        </motion.div>
+    return (
+      <motion.button
+        key={tab.value}
+        type="button"
+        onClick={() => setCurrency(tab.value)}
+        whileHover={{ y: -2 }}
+        whileTap={{ scale: 0.96 }}
+        transition={{
+          type: "spring",
+          stiffness: 400,
+          damping: 22,
+        }}
+        aria-pressed={isActive}
+        style={{
+          minWidth: 105,
+          padding: "11px 20px",
+          borderRadius: 10,
+          border: isActive
+            ? "1px solid #118ab2"
+            : "1px solid transparent",
+          background: isActive
+            ? "linear-gradient(135deg,#00509d,#003863)"
+            : "transparent",
+          color: isActive ? "#ffffff" : "#8196a5",
+          fontSize: 12,
+          fontWeight: 800,
+          letterSpacing: "0.06em",
+          cursor: "pointer",
+          boxShadow: isActive
+            ? "0 4px 18px #00509d55"
+            : "none",
+          transition: "background 0.25s ease, color 0.25s ease",
+        }}
+      >
+        {tab.label}
+      </motion.button>
+    );
+  })}
+</motion.div>
+       <span
+  style={{
+    fontSize: 44,
+    fontWeight: 900,
+    color: "#118ab2",
+    lineHeight: 1,
+    display: "inline-flex",
+    alignItems: "baseline",
+  }}
+>
+  <AnimatedPrice
+    value={pricingData.price}
+    currency={currency}
+  />
+</span>
       </div>
 
       {/* TABLE CARD */}

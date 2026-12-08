@@ -312,15 +312,34 @@ const savePct =
             marginBottom: "4px",
           }}
         >
-          <span
-            style={{
-              fontSize: "29px",
-              fontWeight: 800,
-              color: "var(--blue-3)",
-            }}
-          >
-{convertedCurrentPrice}
-          </span>
+        <span
+  style={{
+    fontSize: "26px",
+    fontWeight: 800,
+    color: "var(--white)",
+    display: "inline-flex",
+    alignItems: "baseline",
+    gap: "5px",
+  }}
+>
+  {currency === "AED" || currency === "CAD" ? (
+    <>
+      <span
+        style={{
+          fontSize: "13px",
+          fontWeight: 600,
+        }}
+      >
+        {currency}
+      </span>
+      <span>
+        {convertedCurrentPrice.replace(`${currency} `, "")}
+      </span>
+    </>
+  ) : (
+    convertedCurrentPrice
+  )}
+</span>
           {originalPrice && (
             <span
               style={{

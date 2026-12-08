@@ -26,6 +26,7 @@ const WebPackages = () => {
         plans={WEB_PLANS}
         subtitle="Best for ranking"
         alwaysExpanded={true}
+        currency="USD" 
       ></PriceSection>
 
       <CTAMarquee></CTAMarquee>

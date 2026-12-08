@@ -17,7 +17,7 @@ const SeoPackages = () => {
       <Navbar></Navbar>
       <HeroOrbit
         title={"AI-POWERED SEO"}
-        title={"AI-Powered SEO"}
+        
         primaryBtnText={"Discuss With Us"}
         primaryLink={"/contact-us"}
         secondaryBtnText={"Know More"}
@@ -27,6 +27,7 @@ const SeoPackages = () => {
         plans={SEO_PLANS}
         subtitle="Best for ranking"
         alwaysExpanded={true}
+        currency="USD" 
       ></PriceSection>
       <CTAMarquee></CTAMarquee>
       <UltraFooter></UltraFooter>

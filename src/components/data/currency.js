@@ -47,10 +47,9 @@ export const formatPrice = (price, currency = "USD") => {
 
   const config = CURRENCY_CONFIG[currency];
 
-  const formattedAmount = convertedPrice.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+ const formattedAmount = Math.round(convertedPrice).toLocaleString("en-US", {
+  maximumFractionDigits: 0,
+});
 
   return currency === "USD"
     ? `$${formattedAmount}`

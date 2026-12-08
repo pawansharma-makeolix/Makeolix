@@ -3,8 +3,8 @@ export const SEO_PLANS = [
   // ─── BASIC ──────────────────────────────────────────────────────────────────
   {
     planName: 'BASIC',
-    currentPrice: '$750.00',
-    originalPrice: '$1000.00',
+    currentPrice: '$750',
+    originalPrice: '$1000',
     isPopular: false,
     inclusionsTitle: 'Scope Of Work',
     inclusions: [
@@ -127,8 +127,8 @@ export const SEO_PLANS = [
   // ─── SILVER ─────────────────────────────────────────────────────────────────
   {
     planName: 'PLUS',
-    currentPrice: '$1250.00',
-    originalPrice: '$1500.00',
+    currentPrice: '$1250',
+    originalPrice: '$1500',
     isPopular: false,
     inclusionsTitle: 'Scope Of Work',
     inclusions: [
@@ -243,8 +243,8 @@ export const SEO_PLANS = [
   // ─── GOLD ───────────────────────────────────────────────────────────────────
   {
     planName: 'PRIME',
-    currentPrice: '$1750.00',
-    originalPrice: '$2000.00',
+    currentPrice: '$1750',
+    originalPrice: '$2000',
     isPopular: true,
     badgeText: 'Best Seller',
        inclusionsTitle: 'Scope Of Work',
@@ -361,8 +361,8 @@ export const SEO_PLANS = [
   // ─── STARTUP ────────────────────────────────────────────────────────────────
   {
     planName: 'MAX',
-    currentPrice: '$3250.00',
-    originalPrice: '$3500.00',
+    currentPrice: '$3250',
+    originalPrice: '$3500',
     isPopular: false,
       inclusionsTitle: 'Scope Of Work',
     inclusions: [
