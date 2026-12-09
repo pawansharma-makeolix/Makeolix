@@ -1471,8 +1471,8 @@ export default function ChristmasHero() {
 
             <motion.div {...fadeUp(0.7)} className="mt-5 flex flex-wrap items-center gap-4">
               <Button href="/contact">Claim 30% Off</Button>
-              <Button href="/services" variant="outline">
-                Explore Services
+              <Button href="/about-us" variant="outline">
+                Know More
               </Button>
             </motion.div>
           </div>
