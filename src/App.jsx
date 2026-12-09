@@ -4,7 +4,7 @@ import { HelmetProvider } from "react-helmet-async";
 // import CustomCursor from "./components/CustomCursor";
 import ScrollToTop from "./components/ScrollToTop";
 import ChatBot from "./components/chatbot/ChatBot";
-
+import ChristmasCursor from "./components/ChristmasCursor";
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/Home"));
 const AboutUs = lazy(() => import("./pages/About"));
@@ -38,7 +38,9 @@ function App() {
         <ChatBot></ChatBot>
           
         {/* <CustomCursor /> */}
-
+<Suspense fallback={null}>
+  <ChristmasCursor />
+</Suspense>
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Home />} />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import {
   ArrowUpRight,
@@ -19,48 +19,87 @@ import Button from "./Button"; // <- apne project ke hisaab se path adjust karo
    ════════════════════════════════════════════════════════════ */
 
 // public/ folder wali image. Better: rename -> christmas-eve.webp (chhota size = better LCP)
-const BG_IMAGE = "/christmas%20eve.jpg";
+const BG_IMAGE = "/Magical Snowy Christmas Village-100kb.webp";
 
-// Har service ka apna page link yahan daalo
+// Offer kab khatam hota hai (countdown iske hisaab se chalta hai). Date badal lena.
+// Date nikal jaaye to countdown apne aap hide ho jaata hai.
+const OFFER_END = new Date("2026-12-24T23:59:59+05:30").getTime();
+
+const GOLD = "#fff"; // Christmas accent (baaki sab colors tumhare :root variables se)
+
 const SERVICES = [
-  { title: "SEO", Icon: Search, href: "/services" },
-  { title: "Performance Marketing", Icon: Megaphone, href: "/services" },
-  { title: "Website Design & Development", Icon: MonitorSmartphone, href: "/services" },
-  { title: "Local SEO Services", Icon: MapPin, href: "/services" },
-  { title: "Ecommerce Development", Icon: ShoppingCart, href: "/services" },
-  { title: "Social Media Marketing", Icon: Share2, href: "/services" },
+  {
+    title: "SEO",
+    Icon: Search,
+    href: "/services/seo",
+    desc: "Rank higher on Google with technical, on-page and content SEO.",
+  },
+  {
+    title: "Performance Marketing",
+    Icon: Megaphone,
+    href: "/services/performance-marketing",
+    desc: "ROI-focused ad campaigns that turn clicks into customers.",
+  },
+  {
+    title: "Website Design & Development",
+    Icon: MonitorSmartphone,
+    href: "/services/website-design-development",
+    desc: "Fast, modern, conversion-ready websites built to grow.",
+  },
+  {
+    title: "Local SEO Services",
+    Icon: MapPin,
+    href: "/services/local-seo",
+    desc: "Show up in Google Maps and “near me” searches.",
+  },
+  {
+    title: "Ecommerce Development",
+    Icon: ShoppingCart,
+    href: "/services/ecommerce-development",
+    desc: "High-converting online stores that make selling easy.",
+  },
+  {
+    title: "Social Media Marketing",
+    Icon: Share2,
+    href: "/services/social-media-marketing",
+    desc: "Grow your brand and engage your audience across platforms.",
+  },
 ];
 
-// Mobile (3 columns) me popup screen se bahar na jaaye: left col -> left align, right col -> right align
+// Popup alignment: mobile (3 col) aur sm+ (6 col) dono me screen se bahar na jaaye
 const POP_ALIGN = [
-  "justify-start sm:justify-center",
+  "justify-start",
   "justify-center",
   "justify-end sm:justify-center",
+  "justify-start sm:justify-center",
+  "justify-center",
+  "justify-end",
 ];
 
 const TITLE_WORDS = [
+  { w: "Unwrap" },
   { w: "30%", hl: true },
   { w: "Off", hl: true },
-  { w: "on" },
-  { w: "All" },
-  { w: "Our" },
-  { w: "Services" },
+  { w: "&" },
+  { w: "Grow" },
+  { w: "Bigger" },
+  { w: "in" },
+  { w: "2027", hl: true },
 ];
-
-const GOLD = "#f6c453";
 
 // Santa SVG geometry (sack ka x, drop position nikalne ke liye)
 const SANTA_VB_W = 900;
 const SACK_CX = 552;
 
-// 3D gift styles
+// Gift colours: c1/c2 = wrapping, r1/r2 = ribbon, glow = andar ki roshni
+// (blue wale gifts tumhare --blue-* variables se aate hain)
 const GIFT_STYLES = [
-  { wrap: "#8f1220", accent: "#f6c453", ribbon: "gold" },
-  { wrap: "#0f5a3a", accent: "#f6c453", ribbon: "gold" },
-  { wrap: "#00509d", accent: "#cfe9ff", ribbon: "silver" },
-  { wrap: "#f1ece0", accent: "#c9a24a", ribbon: "red" },
-  { wrap: "#0a2c4a", accent: "#f6c453", ribbon: "gold" },
-  { wrap: "#a81c2a", accent: "#ffffff", ribbon: "silver" },
+  { c1: "#d12c3f", c2: "#7d0f1d", r1: "#f6c453", r2: "#fff1a8", glow: "rgba(255,214,120,.9)" },
+  { c1: "#18995f", c2: "#0a4a2f", r1: "#f6c453", r2: "#fff1a8", glow: "rgba(255,226,140,.9)" },
+  { c1: "var(--blue-2)", c2: "var(--blue-1)", r1: "#cfd9e6", r2: "#ffffff", glow: "rgba(190,226,255,.9)" },
+  { c1: "#f6f0e2", c2: "#cdbf9d", r1: "#d62839", r2: "#ff6b78", glow: "rgba(255,214,150,.9)" },
+  { c1: "var(--blue-3)", c2: "var(--blue-1)", r1: "#f6c453", r2: "#fff1a8", glow: "rgba(255,226,140,.9)" },
+  { c1: "#a81c2a", c2: "#5a0b15", r1: "#cfd9e6", r2: "#ffffff", glow: "rgba(255,200,200,.9)" },
 ];
 
 // Background me girne wale gift colors [box, ribbon]
@@ -70,6 +109,8 @@ const TOY_COLORS = [
   ["#1f6fd1", "#e3e9f0"],
   ["#f1ece0", "#d62839"],
 ];
+
+const CONFETTI = ["#f6c453", "#fff1a8", "#d62839", "#19a86b", "#ffffff", "#5bc0ff"];
 
 /* Fairy lights: 5 swags × 5 tiny bulbs (wire ke saath exact match) */
 const BULB_COLORS = ["#fff1c9", "#ffd37a", "#fff1c9", "#ffb3bd", "#ffd37a"];
@@ -98,16 +139,55 @@ const TRAIL = [
   { cx: 868, cy: 136, r: 2.6, d: 1.1 },
 ];
 
+// Badge ka scalloped starburst path
+const STAR_PATH = (() => {
+  const n = 28;
+  const ro = 77;
+  const ri = 70;
+  let d = "";
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? ri : ro;
+    const a = (i * Math.PI) / n - Math.PI / 2;
+    d += `${i ? "L" : "M"}${(100 + Math.cos(a) * r).toFixed(1)} ${(100 + Math.sin(a) * r).toFixed(1)} `;
+  }
+  return d + "Z";
+})();
+
+// Low-end / data-saver device detect (Santa + falling toys skip honge)
+function detectLite() {
+  if (typeof window === "undefined") return false;
+  const n = navigator;
+  const c = n.connection;
+  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return true;
+  if (n.deviceMemory && n.deviceMemory <= 2) return true;
+  if (n.hardwareConcurrency && n.hardwareConcurrency <= 2) return true;
+  return false;
+}
+
 /* ════════════════════════════════════════════════════════════
-   SCOPED CSS
+   SCOPED CSS (colors tumhare :root variables se)
    ════════════════════════════════════════════════════════════ */
 const CSS = `
 @keyframes mk-bulb{0%,100%{opacity:.45}50%{opacity:1}}
 @keyframes mk-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes mk-bob2{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes mk-gallop-a{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}
 @keyframes mk-gallop-b{from{transform:rotate(15deg)}to{transform:rotate(-15deg)}}
 @keyframes mk-pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.25)}}
 @keyframes mk-trail{0%{opacity:0;transform:translateX(0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateX(80px) scale(1)}}
+@keyframes mk-spin{to{transform:rotate(360deg)}}
+@keyframes mk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes mk-twinkle{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1)}}
+@keyframes mk-shine{0%{transform:translateX(-170%) skewX(-20deg)}55%,100%{transform:translateX(280%) skewX(-20deg)}}
+@keyframes mk-shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg) scale(1.02)}40%{transform:rotate(5deg) scale(1.05)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+
+/* theme helpers (tumhare variables) */
+.mk-muted{color:var(--text-muted)}
+.mk-white{color:var(--white)}
+.mk-glass{background:color-mix(in srgb,var(--bg-soft) 84%,transparent);border:1px solid rgba(246,196,83,.4)}
+.mk-card{background:linear-gradient(160deg,var(--blue-1),var(--bg-main));border:1px solid rgba(246,196,83,.7)}
+.mk-chip{background:linear-gradient(100deg,#fff1a8,#f6c453 60%,#e8a33d);color:var(--bg-main)}
+.mk-goldtext{background:linear-gradient(100deg,#fff1a8,#f6c453 60%,#e8a33d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 
 .mk-bulb{animation:mk-bulb 2.4s ease-in-out infinite}
 .mk-bob{animation:mk-bob .7s ease-in-out infinite}
@@ -116,8 +196,38 @@ const CSS = `
 .mk-pulse{animation:mk-pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mk-trail{animation:mk-trail 1.7s linear infinite;transform-box:fill-box;transform-origin:center}
 
+/* badge */
+.mk-spin{animation:mk-spin 32s linear infinite;will-change:transform}
+.mk-float{animation:mk-float 4.2s ease-in-out infinite}
+.mk-twinkle{animation:mk-twinkle 2.2s ease-in-out infinite}
+.mk-shine{animation:mk-shine 4.6s ease-in-out infinite}
+
+/* gifts */
+.mk-gift{--rx:0deg;--ry:0deg;transform:perspective(520px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out}
+.mk-bobwrap{animation:mk-bob2 3.6s ease-in-out infinite}
+.mk-shake{transform-origin:50% 92%}
+[data-open="true"] .mk-shake{animation:mk-shake .45s ease-out}
+
+.mk-lid{z-index:3;transform-origin:50% 100%;transition:transform .65s cubic-bezier(.34,1.56,.64,1) .14s,z-index 0s linear 0s}
+[data-open="true"] .mk-lid{z-index:0;transform:translate(calc(40% * var(--dir)),-78%) rotate(calc(28deg * var(--dir)));transition:transform .65s cubic-bezier(.34,1.56,.64,1) .14s,z-index 0s linear .26s}
+
+.mk-icon{z-index:1;opacity:0;transform:translateY(40%) scale(.35);transition:transform .75s cubic-bezier(.34,1.56,.64,1) .2s,opacity .25s ease .2s;box-shadow:0 0 26px rgba(246,196,83,.75);background:radial-gradient(circle at 30% 25%,#fff6c8,#f6c453 55%,#d99a2b)}
+[data-open="true"] .mk-icon{opacity:1;transform:translateY(-90%) scale(1)}
+
+.mk-glow{opacity:0;transform:scale(.4);transition:opacity .4s ease .1s,transform .7s cubic-bezier(.34,1.56,.64,1) .1s}
+[data-open="true"] .mk-glow{opacity:1;transform:scale(1)}
+
+.mk-rays{opacity:0;transition:opacity .5s ease .2s;animation:mk-spin 10s linear infinite;animation-play-state:paused;
+  background:repeating-conic-gradient(from 0deg,rgba(255,232,150,.55) 0 7deg,transparent 7deg 22deg);
+  -webkit-mask-image:radial-gradient(closest-side,#000 18%,transparent 78%);
+  mask-image:radial-gradient(closest-side,#000 18%,transparent 78%)}
+[data-open="true"] .mk-rays{opacity:.9;animation-play-state:running}
+
 [data-inview="false"] .mk-anim{animation-play-state:paused!important}
-@media (prefers-reduced-motion:reduce){.mk-anim{animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+  .mk-anim{animation:none!important}
+  .mk-lid,.mk-icon,.mk-glow,.mk-gift{transition-duration:.01s!important;transition-delay:0s!important}
+}
 `;
 
 /* ════════════════════════════════════════════════════════════
@@ -160,8 +270,7 @@ function Lights() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   2) FALLING CANVAS — snow + gifts / santa hats / stars / candy canes / bells
-      (ek hi 2D canvas, sprites pehle se ban jaate hain, off-screen pe pause)
+   2) FALLING CANVAS — snow + toys (idle ke baad start, hidden tab / off-screen pe pause)
    ════════════════════════════════════════════════════════════ */
 function rr(c, x, y, w, h, r) {
   c.beginPath();
@@ -327,9 +436,9 @@ function makeToy(s, randomY) {
   };
 }
 
-function FallingCanvas({ paused }) {
+function FallingCanvas({ paused, lite }) {
   const canvasRef = useRef(null);
-  const stateRef = useRef({ flakes: [], toys: [], w: 0, h: 0, dpr: 1, sprite: null, toySprites: [] });
+  const stateRef = useRef({ flakes: [], toys: [], w: 0, h: 0, sprite: null, toySprites: [] });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -349,35 +458,41 @@ function FallingCanvas({ paused }) {
     sctx.fillRect(0, 0, 64, 64);
     s.sprite = sp;
 
-    // toy sprites (ek baar banate hain, baar baar draw nahi karte)
-    s.toySprites = [
-      ...TOY_COLORS.map((col) => makeSprite((c) => drawGift(c, col))),
-      makeSprite(drawHat),
-      makeSprite(drawStar),
-      makeSprite(drawCane),
-      makeSprite(drawBell),
-      makeSprite((c) => drawOrnament(c, "#d62839")),
-      makeSprite((c) => drawOrnament(c, "#118ab2")),
-    ];
+    // toy sprites (ek baar banate hain) — lite mode me nahi
+    s.toySprites = lite
+      ? []
+      : [
+          ...TOY_COLORS.map((col) => makeSprite((c) => drawGift(c, col))),
+          makeSprite(drawHat),
+          makeSprite(drawStar),
+          makeSprite(drawCane),
+          makeSprite(drawBell),
+          makeSprite((c) => drawOrnament(c, "#d62839")),
+          makeSprite((c) => drawOrnament(c, "#118ab2")),
+        ];
 
     const resize = () => {
       const r = parent.getBoundingClientRect();
-      s.dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      if (!r.width) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      const widthChanged = Math.abs(r.width - s.w) > 1 || !s.flakes.length;
       s.w = r.width;
       s.h = r.height;
-      canvas.width = Math.round(r.width * s.dpr);
-      canvas.height = Math.round(r.height * s.dpr);
-      canvas.getContext("2d").setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-      const flakes = Math.round(Math.min(70, Math.max(24, r.width / 14)));
-      const toys = r.width < 640 ? 6 : r.width < 1024 ? 9 : 12;
-      s.flakes = Array.from({ length: flakes }, () => makeFlake(s, true));
-      s.toys = Array.from({ length: toys }, () => makeToy(s, true));
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      canvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (widthChanged) {
+        const flakes = lite ? 16 : Math.round(Math.min(60, Math.max(24, r.width / 16)));
+        const toys = lite ? 0 : r.width < 640 ? 5 : r.width < 1024 ? 8 : 11;
+        s.flakes = Array.from({ length: flakes }, () => makeFlake(s, true));
+        s.toys = Array.from({ length: toys }, () => makeToy(s, true));
+      }
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(parent);
     return () => ro.disconnect();
-  }, []);
+  }, [lite]);
 
   useEffect(() => {
     if (paused) return;
@@ -385,18 +500,17 @@ function FallingCanvas({ paused }) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const s = stateRef.current;
-    let raf;
+    let raf = 0;
     let last = performance.now();
 
     const tick = (t) => {
       raf = requestAnimationFrame(tick);
-      if (t - last < 32) return; // ~30fps cap: halka aur smooth
+      if (t - last < 32) return; // ~30fps cap
       const dt = Math.min(0.05, (t - last) / 1000);
       last = t;
       const wind = Math.sin(t / 4000) * 14;
       ctx.clearRect(0, 0, s.w, s.h);
 
-      // snow
       for (let i = 0; i < s.flakes.length; i++) {
         const f = s.flakes[i];
         f.y += f.v * dt;
@@ -411,7 +525,6 @@ function FallingCanvas({ paused }) {
         ctx.drawImage(s.sprite, f.x - f.r * 2, f.y - f.r * 2, f.r * 4, f.r * 4);
       }
 
-      // gifts / hats / stars / canes / bells
       for (let i = 0; i < s.toys.length; i++) {
         const o = s.toys[i];
         o.y += o.v * dt;
@@ -430,8 +543,22 @@ function FallingCanvas({ paused }) {
       }
       ctx.globalAlpha = 1;
     };
+
+    const onVis = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      cancelAnimationFrame(raf);
+    };
   }, [paused]);
 
   return (
@@ -444,529 +571,366 @@ function FallingCanvas({ paused }) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   3) THREE.JS SCENE — sirf 3D gifts (tree hata diya)
-      (dynamic import: three alag chunk me load hota hai, page speed safe)
+   3) BURST LAYER — confetti (on-demand: sirf burst ke time chalta hai)
    ════════════════════════════════════════════════════════════ */
-function glowTexture(THREE) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const x = c.getContext("2d");
-  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.25, "rgba(255,255,255,.55)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+function BurstLayer({ fxRef }) {
+  const ref = useRef(null);
 
-function shadowTexture(THREE) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const x = c.getContext("2d");
-  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, "rgba(0,0,0,.75)");
-  g.addColorStop(0.5, "rgba(0,0,0,.3)");
-  g.addColorStop(1, "rgba(0,0,0,0)");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
-}
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const parent = canvas.parentElement;
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let raf = 0;
+    let last = 0;
+    let parts = [];
 
-function wrapTexture(THREE, base, accent) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const x = c.getContext("2d");
-  x.fillStyle = base;
-  x.fillRect(0, 0, 256, 256);
-  const g = x.createLinearGradient(0, 0, 256, 256);
-  g.addColorStop(0, "rgba(255,255,255,.16)");
-  g.addColorStop(0.5, "rgba(255,255,255,0)");
-  g.addColorStop(1, "rgba(0,0,0,.22)");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 256, 256);
-  // fine snowflake pattern
-  x.strokeStyle = accent;
-  x.globalAlpha = 0.5;
-  x.lineWidth = 2;
-  x.lineCap = "round";
-  for (let gy = 0; gy < 4; gy++) {
-    for (let gx = 0; gx < 4; gx++) {
-      const cx = 32 + gx * 64 + (gy % 2 ? 16 : -16);
-      const cy = 32 + gy * 64;
-      for (let k = 0; k < 3; k++) {
-        const a = (k * Math.PI) / 3;
-        x.beginPath();
-        x.moveTo(cx - Math.cos(a) * 7, cy - Math.sin(a) * 7);
-        x.lineTo(cx + Math.cos(a) * 7, cy + Math.sin(a) * 7);
-        x.stroke();
-      }
-    }
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-async function buildScene({ canvas, root, slots, animated, isDisposed }) {
-  const THREE = await import("three");
-  const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
-  const { RoundedBoxGeometry } = await import("three/addons/geometries/RoundedBoxGeometry.js");
-  if (isDisposed()) return null;
-
-  const FOV = 30;
-  const CAMZ = 14;
-  const tanH = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    alpha: true,
-    antialias: true,
-    powerPreference: "high-performance",
-  });
-  renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
-  camera.position.set(0, 0, CAMZ);
-
-  // realistic reflections (koi external HDR file nahi chahiye)
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.8;
-  pmrem.dispose();
-
-  const key = new THREE.DirectionalLight(0xffe0b0, 1.6);
-  key.position.set(-4, 6, 8);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x6cc8ee, 1.4);
-  rim.position.set(6, 3, -4);
-  scene.add(rim);
-
-  const glow = glowTexture(THREE);
-  const shadowTex = shadowTexture(THREE);
-
-  /* ---------- viewport helpers ---------- */
-  let H = 1;
-  let halfH = tanH * CAMZ;
-  let halfW = halfH;
-  let pxToW = 0.01;
-
-  const toWorld = (cx, cy, rr_) => ({
-    x: ((cx - rr_.left) / rr_.width - 0.5) * 2 * halfW,
-    y: -((cy - rr_.top) / rr_.height - 0.5) * 2 * halfH,
-  });
-
-  /* ---------- gift factory ---------- */
-  const baseGeo = new RoundedBoxGeometry(1, 0.8, 1, 5, 0.07);
-  const lidGeo = new RoundedBoxGeometry(1.08, 0.27, 1.08, 5, 0.06);
-  const bandA = new RoundedBoxGeometry(0.2, 0.806, 1.012, 2, 0.012);
-  const bandB = new RoundedBoxGeometry(1.012, 0.806, 0.2, 2, 0.012);
-  const lidBandA = new RoundedBoxGeometry(0.21, 0.286, 1.092, 2, 0.012);
-  const lidBandB = new RoundedBoxGeometry(1.092, 0.286, 0.21, 2, 0.012);
-
-  const loopCurve = new THREE.CatmullRomCurve3(
-    [
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(0.12, 0.2, 0.02),
-      new THREE.Vector3(0.38, 0.36, 0.04),
-      new THREE.Vector3(0.62, 0.34, 0.05),
-      new THREE.Vector3(0.72, 0.16, 0.04),
-      new THREE.Vector3(0.58, 0.0, 0.02),
-      new THREE.Vector3(0.3, -0.02, 0),
-    ],
-    true,
-    "catmullrom",
-    0.5
-  );
-  const loopGeo = new THREE.TubeGeometry(loopCurve, 36, 0.055, 8, true);
-  const tailCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(0.14, -0.2, 0.1),
-    new THREE.Vector3(0.3, -0.42, 0.06),
-    new THREE.Vector3(0.4, -0.62, 0.02),
-  ]);
-  const tailGeo = new THREE.TubeGeometry(tailCurve, 16, 0.042, 8, false);
-  const knotGeo = new THREE.SphereGeometry(0.1, 16, 12);
-  const planeGeo = new THREE.PlaneGeometry(1, 1);
-
-  const ribbonMats = {
-    gold: new THREE.MeshStandardMaterial({ color: 0xf2c36b, metalness: 1, roughness: 0.22, envMapIntensity: 1.3 }),
-    silver: new THREE.MeshStandardMaterial({ color: 0xe3e9f0, metalness: 1, roughness: 0.2, envMapIntensity: 1.3 }),
-    red: new THREE.MeshPhysicalMaterial({ color: 0xc1121f, metalness: 0.2, roughness: 0.3, clearcoat: 1 }),
-  };
-
-  const makeGift = (style, slot) => {
-    const wrapMat = new THREE.MeshPhysicalMaterial({
-      map: wrapTexture(THREE, style.wrap, style.accent),
-      roughness: 0.4,
-      metalness: 0.05,
-      clearcoat: 0.8,
-      clearcoatRoughness: 0.25,
-    });
-    const rb = ribbonMats[style.ribbon];
-
-    const holder = new THREE.Group();
-    const model = new THREE.Group();
-    holder.add(model);
-
-    const base = new THREE.Mesh(baseGeo, wrapMat);
-    base.position.y = -0.1;
-    model.add(base);
-    const b1 = new THREE.Mesh(bandA, rb);
-    b1.position.y = -0.1;
-    const b2 = new THREE.Mesh(bandB, rb);
-    b2.position.y = -0.1;
-    model.add(b1, b2);
-
-    const lid = new THREE.Group();
-    lid.position.y = 0.4;
-    const lidMesh = new THREE.Mesh(lidGeo, wrapMat);
-    const l1 = new THREE.Mesh(lidBandA, rb);
-    const l2 = new THREE.Mesh(lidBandB, rb);
-    lid.add(lidMesh, l1, l2);
-
-    // bow
-    const bow = new THREE.Group();
-    bow.position.y = 0.15;
-    bow.scale.setScalar(0.85);
-    const loopR = new THREE.Mesh(loopGeo, rb);
-    loopR.rotation.y = -0.35;
-    const loopL = new THREE.Mesh(loopGeo, rb);
-    loopL.scale.x = -1;
-    loopL.rotation.y = 0.35;
-    const knot = new THREE.Mesh(knotGeo, rb);
-    const tailR = new THREE.Mesh(tailGeo, rb);
-    tailR.rotation.z = -0.2;
-    const tailL = new THREE.Mesh(tailGeo, rb);
-    tailL.scale.x = -1;
-    tailL.rotation.z = 0.2;
-    bow.add(loopR, loopL, knot, tailR, tailL);
-    lid.add(bow);
-    model.add(lid);
-
-    const shadow = new THREE.Mesh(
-      planeGeo,
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0 })
-    );
-    shadow.position.z = -0.6;
-
-    // dabba khulne par andar se roshni nikalti hai
-    const light = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: glow,
-        color: 0xffd27a,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    light.visible = false;
-
-    holder.visible = false;
-    shadow.visible = false;
-    scene.add(holder, shadow, light);
-
-    return {
-      slot,
-      holder,
-      lid,
-      shadow,
-      light,
-      size: 1,
-      home: { x: 0, y: 0 },
-      // st: animation state (GSAP isko tween karta hai)
-      st: { x: 0, y: 0, s: 1, rx: 0, ry: 0, rz: 0, landed: false },
-      hover: 0,
-      hoverTarget: 0,
-      baseRY: (Math.random() - 0.5) * 0.5,
-      phase: Math.random() * 6,
+    const resize = () => {
+      const r = parent.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(r.width * dpr));
+      canvas.height = Math.max(1, Math.round(r.height * dpr));
     };
-  };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(parent);
 
-  const gifts = slots.map((slot, i) => makeGift(GIFT_STYLES[i % GIFT_STYLES.length], slot));
-
-  /* ---------- burst particles ---------- */
-  const MAXP = 240;
-  const pPos = new Float32Array(MAXP * 3);
-  const pCol = new Float32Array(MAXP * 3);
-  const pVel = new Float32Array(MAXP * 3);
-  const pBase = new Float32Array(MAXP * 3);
-  const pLife = new Float32Array(MAXP);
-  const pMax = new Float32Array(MAXP).fill(1);
-  const pGeo = new THREE.BufferGeometry();
-  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-  pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
-  const pMat = new THREE.PointsMaterial({
-    size: 0.16,
-    map: glow,
-    vertexColors: true,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    sizeAttenuation: true,
-  });
-  const pts = new THREE.Points(pGeo, pMat);
-  pts.frustumCulled = false;
-  scene.add(pts);
-  let pHead = 0;
-  let pAlive = 0;
-
-  const burst = (x, y, size, count = 30) => {
-    for (let n = 0; n < count; n++) {
-      const i = pHead;
-      pHead = (pHead + 1) % MAXP;
-      const a = Math.random() * Math.PI * 2;
-      const sp = (0.5 + Math.random() * 1.6) * size;
-      pPos[i * 3] = x + Math.cos(a) * size * 0.3;
-      pPos[i * 3 + 1] = y - size * 0.4;
-      pPos[i * 3 + 2] = 0.3;
-      pVel[i * 3] = Math.cos(a) * sp;
-      pVel[i * 3 + 1] = Math.abs(Math.sin(a)) * sp * 1.3 + size * 0.3;
-      pVel[i * 3 + 2] = 0;
-      pLife[i] = pMax[i] = 0.7 + Math.random() * 0.7;
-      const gold = Math.random() < 0.7;
-      pBase[i * 3] = 1;
-      pBase[i * 3 + 1] = gold ? 0.82 : 1;
-      pBase[i * 3 + 2] = gold ? 0.45 : 0.9;
-    }
-    pAlive = MAXP;
-  };
-
-  /* ---------- layout ---------- */
-  const layout = () => {
-    const rr_ = root.getBoundingClientRect();
-    gifts.forEach((g) => {
-      const r = g.slot.getBoundingClientRect();
-      const c = toWorld(r.left + r.width / 2, r.top + r.height / 2, rr_);
-      g.home.x = c.x;
-      g.home.y = c.y;
-      g.size = Math.min(r.width, r.height) * pxToW;
-      if (g.st.landed || !animated) {
-        g.st.x = c.x;
-        g.st.y = c.y;
-        g.st.s = 1;
-      }
-    });
-  };
-
-  const resize = () => {
-    const rr_ = root.getBoundingClientRect();
-    const W = Math.max(1, rr_.width);
-    H = Math.max(1, rr_.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(W, H, false);
-    camera.aspect = W / H;
-    camera.updateProjectionMatrix();
-    halfH = tanH * CAMZ;
-    halfW = halfH * camera.aspect;
-    pxToW = (2 * halfH) / H;
-    layout();
-    if (!animated) renderOnce();
-    else wake();
-  };
-
-  /* ---------- per-frame ---------- */
-  const update = (dt, t) => {
-    gifts.forEach((g) => {
-      const { st, holder, lid, shadow, light } = g;
-      g.hover += (g.hoverTarget - g.hover) * 0.14;
-      const hv = g.hover;
-      holder.position.set(st.x, st.y + hv * 0.07 * g.size, 0);
-      holder.rotation.set(0.3 + st.rx, g.baseRY + st.ry + hv * 0.55, st.rz);
-      holder.scale.setScalar((g.size / 1.08) * st.s * (1 + hv * 0.1));
-
-      // lid khulta hai
-      lid.position.y = 0.4 + hv * 0.46;
-      lid.rotation.z = hv * 0.24;
-      lid.rotation.x = hv * -0.12;
-
-      // andar ki roshni
-      if (hv > 0.01) {
-        light.visible = true;
-        light.position.set(st.x, st.y + g.size * 0.38, 0.4);
-        light.scale.set(g.size * 1.9, g.size * 1.9, 1);
-        light.material.opacity = hv * 0.8;
-      } else if (light.visible) {
-        light.visible = false;
-      }
-
-      const h = Math.max(0, (st.y - g.home.y) / Math.max(g.size, 0.001));
-      const sc = g.size * 1.25 * st.s * (1 / (1 + h * 0.8));
-      shadow.position.set(st.x, g.home.y - g.size * 0.46, -0.6);
-      shadow.scale.set(sc, sc * 0.28, 1);
-      shadow.material.opacity = Math.min(1, st.s) * 0.7 * (1 / (1 + h * 1.2));
-    });
-
-    if (pAlive > 0) {
-      let alive = 0;
-      for (let i = 0; i < MAXP; i++) {
-        if (pLife[i] > 0) {
-          pPos[i * 3] += pVel[i * 3] * dt;
-          pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt;
-          pVel[i * 3 + 1] -= 2.4 * dt;
-          pLife[i] -= dt;
-          const f = Math.max(0, pLife[i] / pMax[i]);
-          const ff = f * f;
-          pCol[i * 3] = pBase[i * 3] * ff;
-          pCol[i * 3 + 1] = pBase[i * 3 + 1] * ff;
-          pCol[i * 3 + 2] = pBase[i * 3 + 2] * ff;
-          if (pLife[i] > 0) alive++;
+    const loop = (t) => {
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let n = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.life -= dt;
+        if (p.life <= 0) continue;
+        p.vy += 820 * dt;
+        p.vx *= 1 - 1.6 * dt;
+        p.vy *= 1 - 0.6 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        ctx.globalAlpha = Math.min(1, p.life / (p.max * 0.45));
+        const c = Math.cos(p.rot) * dpr;
+        const s = Math.sin(p.rot) * dpr;
+        ctx.setTransform(c, s, -s, c, p.x * dpr, p.y * dpr);
+        ctx.fillStyle = p.color;
+        if (p.round) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.5, 0, 6.283);
+          ctx.fill();
         } else {
-          pCol[i * 3] = pCol[i * 3 + 1] = pCol[i * 3 + 2] = 0;
+          ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
         }
+        parts[n++] = p;
       }
-      pAlive = alive;
-      pGeo.attributes.position.needsUpdate = true;
-      pGeo.attributes.color.needsUpdate = true;
-    }
-  };
-
-  // On-demand rendering: loop sirf tab chalta hai jab kuch animate ho raha ho
-  // (gift gir raha ho, dabba khul raha ho, sparkles ho). Baaki time GPU/CPU free.
-  let raf = 0;
-  let running = true;
-  let last = performance.now();
-  const needsMore = () =>
-    pAlive > 0 ||
-    gifts.some(
-      (g) =>
-        (g.holder.visible && !g.st.landed) || Math.abs(g.hoverTarget - g.hover) > 0.003
-    );
-  const frame = (now) => {
-    raf = 0;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    update(dt, now / 1000);
-    renderer.render(scene, camera);
-    if (running && needsMore()) raf = requestAnimationFrame(frame);
-  };
-  const wake = () => {
-    if (!animated || !running || raf) return;
-    last = performance.now();
-    raf = requestAnimationFrame(frame);
-  };
-  function renderOnce() {
-    update(0, 1);
-    renderer.render(scene, camera);
-  }
-  // reduced-motion me hover ke liye chhota sa temporary loop
-  const kick = () => {
-    const t0 = performance.now();
-    const f = (n) => {
-      update(0.016, 1);
-      renderer.render(scene, camera);
-      if (n - t0 < 800) requestAnimationFrame(f);
+      parts.length = n;
+      ctx.globalAlpha = 1;
+      if (n) {
+        raf = requestAnimationFrame(loop);
+      } else {
+        raf = 0;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
     };
-    requestAnimationFrame(f);
-  };
-  const setRunning = (v) => {
-    if (!animated) return;
-    running = v;
-    if (v) wake();
-    else if (raf) {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    }
-  };
 
-  /* ---------- public API ---------- */
-  const api = {
-    resize,
-    setRunning,
-    hover(i, on) {
-      const g = gifts[i];
-      if (!g) return;
-      if (on && !g.st.landed) return;
-      if (on && g.hoverTarget === 0) {
-        burst(g.home.x, g.home.y + g.size * 0.9, g.size * 0.6, 22);
-      }
-      g.hoverTarget = on ? 1 : 0;
-      if (!animated) kick();
-      else wake();
-    },
-    // reduced-motion: gifts seedha apni jagah par
-    placeAll() {
-      gifts.forEach((g) => {
-        g.holder.visible = true;
-        g.shadow.visible = true;
-        g.st.landed = true;
-        g.st.s = 1;
-      });
-      layout();
-      renderOnce();
-    },
-    // gift sack se girta hai (cx, cy = viewport coords of sack)
-    drop(i, cx, cy, onImpact) {
-      const g = gifts[i];
-      if (!g) return;
-      const rr_ = root.getBoundingClientRect();
-      const s0 = toWorld(cx, cy, rr_);
-      const { st } = g;
-      st.landed = false;
-      st.x = s0.x;
-      st.y = s0.y;
-      st.s = 0.2;
-      g.holder.visible = true;
-      g.shadow.visible = true;
-      wake();
-
-      const dur = gsap.utils.random(1.6, 2);
-      const tl = gsap.timeline();
-      tl.to(st, { x: () => g.home.x, duration: dur * 0.92, ease: "power2.out" }, 0)
-        .to(st, { y: () => g.home.y, duration: dur, ease: "bounce.out" }, 0)
-        .to(st, { s: 1, duration: 0.8, ease: "back.out(1.6)" }, 0)
-        .fromTo(st, { ry: 0 }, { ry: Math.PI * 2 * gsap.utils.random(1.5, 2.5, 1), duration: dur, ease: "power2.out" }, 0)
-        .fromTo(st, { rz: gsap.utils.random(-1, -0.4) }, { rz: 0, duration: dur, ease: "power2.out" }, 0)
-        .fromTo(st, { rx: -0.9 }, { rx: 0, duration: dur, ease: "power2.out" }, 0)
-        .call(
-          () => {
-            burst(g.home.x, g.home.y, g.size);
-            onImpact && onImpact();
-          },
-          null,
-          dur * 0.364
-        )
-        .call(() => {
-          st.landed = true;
-        }, null, dur);
-    },
-    dispose() {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      scene.traverse((o) => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) {
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
-          mats.forEach((m) => {
-            if (m.map) m.map.dispose();
-            m.dispose();
+    fxRef.current = {
+      burst(x, y, count = 30, power = 1) {
+        for (let i = 0; i < count; i++) {
+          const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.15;
+          const sp = (180 + Math.random() * 260) * power;
+          const life = 0.9 + Math.random() * 0.7;
+          parts.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            rot: Math.random() * 6.283,
+            vr: (Math.random() - 0.5) * 14,
+            size: 4 + Math.random() * 5,
+            life,
+            max: life,
+            color: CONFETTI[(Math.random() * CONFETTI.length) | 0],
+            round: Math.random() < 0.3,
           });
         }
-      });
-      glow.dispose();
-      shadowTex.dispose();
-      envRT.dispose();
-      renderer.dispose();
-    },
-  };
+        if (parts.length > 160) parts.splice(0, parts.length - 160);
+        if (!raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(loop);
+        }
+      },
+    };
 
-  resize();
-  if (!animated) api.placeAll();
-  else wake();
-  return api;
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      fxRef.current = null;
+    };
+  }, [fxRef]);
+
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-[45] h-full w-full"
+    />
+  );
 }
 
 /* ════════════════════════════════════════════════════════════
-   4) SANTA — gilded silhouette sleigh (right se left, sirf EK baar)
+   4) GIFT ART — pure SVG + CSS (WebGL nahi, super light)
+   ════════════════════════════════════════════════════════════ */
+function GiftArt({ idx, st, Icon }) {
+  const id = `mkg${idx}`;
+  return (
+    <span
+      className="mk-anim mk-bobwrap relative block h-full w-full"
+      style={{ animationDelay: `${-idx * 0.6}s` }}
+    >
+      <span className="mk-shake relative block h-full w-full">
+        {/* andar ki roshni + rays */}
+        <span
+          aria-hidden="true"
+          className="mk-glow pointer-events-none absolute left-[-18%] top-[-28%] block h-[120%] w-[136%] rounded-full"
+          style={{ background: `radial-gradient(closest-side, ${st.glow}, transparent)` }}
+        />
+        <span
+          aria-hidden="true"
+          className="mk-anim mk-rays pointer-events-none absolute left-[-18%] top-[-30%] block h-[130%] w-[136%] rounded-full"
+        />
+
+        {/* service icon (box ke peeche se upar uthta hai) */}
+        <span className="mk-icon absolute left-[28%] top-[26%] grid aspect-square w-[44%] place-items-center rounded-full">
+          <Icon
+            className="h-[52%] w-[52%]"
+            strokeWidth={2.3}
+            style={{ color: "var(--bg-main)" }}
+            aria-hidden="true"
+          />
+        </span>
+
+        {/* box body */}
+        <svg
+          viewBox="0 0 164 100"
+          className="absolute bottom-[6%] left-[9%] z-[2] h-[50%] w-[82%] overflow-visible"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={`${id}-w`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style={{ stopColor: st.c1 }} />
+              <stop offset="1" style={{ stopColor: st.c2 }} />
+            </linearGradient>
+            <linearGradient id={`${id}-r`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor={st.r1} />
+              <stop offset=".5" stopColor={st.r2} />
+              <stop offset="1" stopColor={st.r1} />
+            </linearGradient>
+            <linearGradient id={`${id}-s`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#000" stopOpacity=".32" />
+              <stop offset=".3" stopColor="#000" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity=".22" />
+            </linearGradient>
+            <pattern id={`${id}-p`} width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="5" cy="5" r="1.6" fill="#fff" fillOpacity=".22" />
+              <circle cx="15" cy="15" r="1.6" fill="#fff" fillOpacity=".22" />
+            </pattern>
+          </defs>
+          <ellipse cx="82" cy="96" rx="74" ry="5" fill="#000" opacity=".3" />
+          <rect x="0" y="0" width="164" height="92" rx="12" fill={`url(#${id}-w)`} />
+          <rect x="0" y="0" width="164" height="92" rx="12" fill={`url(#${id}-p)`} />
+          <rect x="68" y="0" width="28" height="92" fill={`url(#${id}-r)`} />
+          <rect x="0" y="0" width="164" height="92" rx="12" fill={`url(#${id}-s)`} />
+          <rect x="7" y="12" width="5" height="64" rx="2.5" fill="#fff" opacity=".16" />
+        </svg>
+
+        {/* lid + bow */}
+        <svg
+          viewBox="0 0 180 80"
+          className="mk-lid absolute bottom-[51%] left-[5%] h-auto w-[90%] overflow-visible"
+          aria-hidden="true"
+        >
+          <rect x="0" y="44" width="180" height="36" rx="10" fill={`url(#${id}-w)`} />
+          <rect x="0" y="44" width="180" height="36" rx="10" fill={`url(#${id}-p)`} />
+          <rect x="3" y="46" width="174" height="7" rx="3.5" fill="#fff" fillOpacity=".2" />
+          <rect x="76" y="44" width="28" height="36" fill={`url(#${id}-r)`} />
+          <path
+            d="M90 44 C62 44 38 22 52 8 C68 -6 86 20 90 44Z"
+            fill={`url(#${id}-r)`}
+            stroke="rgba(0,0,0,.25)"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M90 44 C118 44 142 22 128 8 C112 -6 94 20 90 44Z"
+            fill={`url(#${id}-r)`}
+            stroke="rgba(0,0,0,.25)"
+            strokeWidth="1.2"
+          />
+          <ellipse cx="90" cy="46" rx="10" ry="8" fill={st.r1} stroke="rgba(0,0,0,.25)" strokeWidth="1.2" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════
+   5) OFFER BADGE — gold starburst seal
+   ════════════════════════════════════════════════════════════ */
+function OfferBadge({ reduce }) {
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, scale: 0.5, rotate: -20 }}
+      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+      transition={{ type: "spring", stiffness: 90, damping: 13, delay: 0.5 }}
+      className="relative size-[132px] sm:size-[170px] lg:size-[clamp(170px,31svh,240px)]"
+    >
+      <div className="mk-anim mk-float absolute inset-0">
+        <div
+          aria-hidden="true"
+          className="absolute -inset-8 rounded-full"
+          style={{
+            background:
+              "radial-gradient(closest-side, rgba(246,196,83,.32), rgba(246,196,83,.08) 65%, transparent)",
+          }}
+        />
+
+        {/* rotating text ring */}
+        <svg
+          viewBox="0 0 200 200"
+          className="mk-anim mk-spin absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          <defs>
+            <path id="mk-seal-ring" d="M100 100 m-90 0 a90 90 0 1 1 180 0 a90 90 0 1 1 -180 0" />
+          </defs>
+          <text fill={GOLD} fontSize="11" fontWeight="700">
+            <textPath href="#mk-seal-ring" textLength="560" lengthAdjust="spacing">
+              CHRISTMAS EVE SPECIAL • ON ALL SERVICES • LIMITED TIME •
+            </textPath>
+          </text>
+        </svg>
+
+        {/* starburst + content */}
+        <svg
+          viewBox="0 0 200 200"
+          className="absolute inset-0 h-full w-full"
+          role="img"
+          aria-label="30 percent off on all services"
+        >
+          <defs>
+            <linearGradient id="mk-star-g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff1a8" />
+              <stop offset=".55" stopColor="#f6c453" />
+              <stop offset="1" stopColor="#d9962a" />
+            </linearGradient>
+            <radialGradient id="mk-core-g" cx=".3" cy=".25" r=".9">
+              <stop offset="0" style={{ stopColor: "var(--blue-1)" }} />
+              <stop offset=".75" style={{ stopColor: "var(--bg-main)" }} />
+            </radialGradient>
+            <linearGradient id="mk-num-g" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="1" stopColor="#ffe08a" />
+            </linearGradient>
+          </defs>
+          <path d={STAR_PATH} fill="url(#mk-star-g)" />
+          <circle cx="100" cy="100" r="60" fill="url(#mk-core-g)" stroke="rgba(255,241,168,.9)" strokeWidth="1.5" />
+          <circle cx="100" cy="100" r="54" fill="none" stroke={GOLD} strokeOpacity=".5" strokeWidth=".8" strokeDasharray="2 3" />
+          <text x="94" y="112" textAnchor="middle" fontSize="50" fontWeight="900" fill="url(#mk-num-g)">
+            30
+          </text>
+          <text x="128" y="94" textAnchor="middle" fontSize="20" fontWeight="900" fill="url(#mk-num-g)">
+            %
+          </text>
+          <text x="100" y="131" textAnchor="middle" fontSize="16" fontWeight="800" letterSpacing="7" fill={GOLD}>
+            OFF
+          </text>
+          <text x="100" y="146" textAnchor="middle" fontSize="6.5" fontWeight="700" letterSpacing="2.2" style={{ fill: "var(--white)" }}>
+            ALL SERVICES
+          </text>
+        </svg>
+
+        {/* shine sweep */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-[14%] overflow-hidden rounded-full">
+          <div
+            className="mk-anim mk-shine absolute inset-y-0 left-0 w-1/3"
+            style={{
+              background: "linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent)",
+            }}
+          />
+        </div>
+
+        {/* sparkles */}
+        {[
+          ["6%", "14%", "0s", 14],
+          ["88%", "22%", ".7s", 11],
+          ["80%", "88%", "1.3s", 13],
+        ].map(([l, t, d, s], i) => (
+          <svg
+            key={i}
+            viewBox="0 0 24 24"
+            width={s}
+            height={s}
+            aria-hidden="true"
+            className="mk-anim mk-twinkle absolute"
+            style={{ left: l, top: t, animationDelay: d }}
+          >
+            <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5Z" fill="#fff6c8" />
+          </svg>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════
+   6) COUNTDOWN — badge ke neeche (right side)
+   ════════════════════════════════════════════════════════════ */
+function Countdown() {
+  const [left, setLeft] = useState(() => OFFER_END - Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setLeft(OFFER_END - Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (!(left > 0)) return null;
+  const s = Math.floor(left / 1000);
+  const parts = [
+    ["Days", Math.floor(s / 86400)],
+    ["Hrs", Math.floor((s % 86400) / 3600)],
+    ["Min", Math.floor((s % 3600) / 60)],
+    ["Sec", s % 60],
+  ];
+  return (
+    <div
+      className="mk-glass rounded-2xl px-3 py-2.5 text-center"
+      role="timer"
+      aria-label="Offer ends in"
+    >
+      <div className="mk-muted mb-1.5 text-[10px] font-semibold uppercase tracking-[0.22em]">
+        Offer ends in
+      </div>
+      <div className="flex justify-center gap-1.5">
+        {parts.map(([l, v]) => (
+          <div
+            key={l}
+            className="min-w-[48px] rounded-lg border border-[rgba(246,196,83,.3)] bg-[rgba(0,0,0,.28)] px-2 py-1.5"
+          >
+            <div className="mk-white text-lg font-extrabold leading-none tabular-nums">
+              {String(v).padStart(2, "0")}
+            </div>
+            <div className="mt-1 text-[8px] uppercase tracking-[0.18em]" style={{ color: GOLD }}>
+              {l}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════
+   7) SANTA — gilded silhouette sleigh (right se left, sirf EK baar)
    ════════════════════════════════════════════════════════════ */
 const SIL = "#13293a";
 const RIM = "#f6c453";
@@ -1107,98 +1071,113 @@ function SantaSleigh({ sackRef }) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   5) MAIN HERO
+   8) MAIN HERO
    ════════════════════════════════════════════════════════════ */
 export default function ChristmasHero() {
   const reduce = useReducedMotion();
+  const navigate = useNavigate();
   const rootRef = useRef(null);
-  const canvasRef = useRef(null);
   const santaRef = useRef(null);
   const sackRef = useRef(null);
   const listRef = useRef(null);
-  const apiRef = useRef(null);
+  const fxRef = useRef(null);
+  const closeT = useRef(0);
+  const lastPtr = useRef("mouse");
+
+  const [lite] = useState(detectLite);
+  const intro = !reduce; // entrance animations
+  const santaMode = intro && !lite; // Santa sirf capable devices pe
 
   const [inView, setInView] = useState(true);
-  const [santaGone, setSantaGone] = useState(false); // Santa ek baar jaake DOM se hat jaata hai
-  const [ready, setReady] = useState(false); // saare gifts land hone ke baad hi interaction
-  const [noGL, setNoGL] = useState(false); // WebGL na chale to icon fallback
+  const [fxOn, setFxOn] = useState(false); // snow canvas idle ke baad
+  const [santaGone, setSantaGone] = useState(false);
+  const [ready, setReady] = useState(false); // gifts land hone ke baad interaction
   const [active, setActive] = useState(-1); // kaunsa gift khula hai
 
-  /* — 3D scene + Santa choreography — */
+  /* snow canvas ko idle time pe start karo (LCP / TBT safe) */
+  useEffect(() => {
+    if (reduce) return;
+    const hasRIC = "requestIdleCallback" in window;
+    const id = hasRIC
+      ? window.requestIdleCallback(() => setFxOn(true), { timeout: 1200 })
+      : setTimeout(() => setFxOn(true), 500);
+    return () => (hasRIC ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, [reduce]);
+
+  /* — Santa + gifts entrance — */
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
-    let disposed = false;
-    let api = null;
+    const drops = gsap.utils.toArray("[data-drop]", root);
+    const squashes = gsap.utils.toArray("[data-squash]", root);
+
     let tl;
     let ctx;
     let idleId;
     let safety;
-
-    const slots = gsap.utils.toArray("[data-slot]", root);
+    let disposed = false;
+    const hasRIC = "requestIdleCallback" in window;
 
     const io = new IntersectionObserver(
       ([entry]) => {
         const vis = entry.isIntersecting;
         root.dataset.inview = String(vis);
         setInView(vis);
-        api && api.setRunning(vis);
         tl && tl.paused(!vis);
       },
       { threshold: 0.05 }
     );
     io.observe(root);
 
-    const ro = new ResizeObserver(() => api && api.resize());
-    ro.observe(root);
+    if (!intro) {
+      setReady(true);
+      return () => io.disconnect();
+    }
 
-    const start = async () => {
-      try {
-        api = await buildScene({
-          canvas: canvasRef.current,
-          root,
-          slots,
-          animated: !reduce,
-          isDisposed: () => disposed,
-        });
-      } catch (err) {
-        api = null;
-      }
-      if (disposed) {
-        api && api.dispose();
-        return;
-      }
-      if (!api) {
-        setNoGL(true);
-        setReady(true);
-        return;
-      }
-      apiRef.current = api;
+    const showAll = () => gsap.set(drops, { autoAlpha: 1, x: 0, y: 0, scale: 1, rotation: 0 });
 
-      if (reduce) {
-        setReady(true);
-        return;
-      }
-      api.setRunning(root.dataset.inview !== "false");
+    const heroW = root.clientWidth;
+    const D = heroW < 640 ? 3.4 : heroW < 1024 ? 4.2 : 4.8; // Santa speed (fast)
+
+    const start = () => {
+      if (disposed) return;
 
       ctx = gsap.context(() => {
+        // Lite mode: Santa nahi, gifts seedha pop-in
+        if (!santaMode) {
+          gsap.fromTo(
+            drops,
+            { y: 48, scale: 0.5, autoAlpha: 0 },
+            {
+              y: 0,
+              scale: 1,
+              autoAlpha: 1,
+              duration: 0.7,
+              ease: "back.out(1.8)",
+              stagger: 0.08,
+              delay: 0.1,
+              onComplete: () => setReady(true),
+            }
+          );
+          return;
+        }
+
         const santa = santaRef.current;
         const sack = sackRef.current;
         if (!santa || !sack) {
+          showAll();
           setReady(true);
           return;
         }
 
-        const heroW = root.clientWidth;
         const heroH = root.clientHeight;
         const rootRect = root.getBoundingClientRect();
         const sw = santa.offsetWidth;
-        const startX = heroW + 60;
+        const startX = heroW + 40;
         const endX = -sw - 60;
         const travel = startX - endX;
-        const D = heroW < 640 ? 5.5 : heroW < 1024 ? 6.5 : 7.5; // Santa fast
-        const dip = Math.min(heroH * 0.14, 150);
+        const dip = Math.min(heroH * 0.12, 130);
         const sackX = sw * (SACK_CX / SANTA_VB_W);
 
         gsap.set(santa, { x: startX, y: 0, rotation: 0, autoAlpha: 1, force3D: true });
@@ -1207,73 +1186,110 @@ export default function ChristmasHero() {
         let landed = 0;
         const onLanded = () => {
           landed += 1;
-          if (landed >= slots.length) setReady(true);
+          if (landed >= drops.length) setReady(true);
         };
 
         const dropOne = (i) => {
+          const el = drops[i];
+          const sq = squashes[i];
+          if (!el) return;
+
           const sr = sack.getBoundingClientRect();
-          const cx = sr.left + sr.width / 2;
-          const cy = sr.top + sr.height * 0.7;
+          const gr = el.getBoundingClientRect();
+          const rr0 = root.getBoundingClientRect();
+          const gx = gr.left + gr.width / 2;
+          const gy = gr.top + gr.height / 2;
+          const dx = sr.left + sr.width / 2 - gx;
+          const dy = Math.min(sr.top + sr.height * 0.65 - gy, -90);
+          const hx = gx - rr0.left;
+          const hy = gy - rr0.top + gr.height * 0.3;
+          const dur = gsap.utils.random(1.0, 1.3);
+
           gsap.fromTo(
             sack,
             { scaleX: 1.08, scaleY: 0.86 },
-            { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1,0.35)" }
+            { scaleX: 1, scaleY: 1, duration: 0.6, ease: "elastic.out(1,0.35)" }
           );
-          api.drop(i, cx, cy, onLanded);
+
+          gsap.set(el, { x: dx, y: dy, scale: 0.2, rotation: gsap.utils.random(-45, 45), autoAlpha: 1 });
+          gsap
+            .timeline()
+            .to(el, { x: 0, duration: dur * 0.9, ease: "power2.out" }, 0)
+            .to(el, { y: 0, duration: dur, ease: "bounce.out" }, 0)
+            .to(el, { scale: 1, duration: 0.6, ease: "back.out(1.8)" }, 0)
+            .to(el, { rotation: 0, duration: dur * 0.85, ease: "power2.out" }, 0)
+            .call(
+              () => {
+                fxRef.current && fxRef.current.burst(hx, hy, 24, 0.85);
+                sq &&
+                  gsap.fromTo(
+                    sq,
+                    { scaleX: 1.16, scaleY: 0.82 },
+                    { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1,0.4)", transformOrigin: "50% 100%" }
+                  );
+              },
+              null,
+              dur * 0.364
+            )
+            .call(onLanded, null, dur);
         };
 
-        // Santa sirf ek baar: aata hai, gifts girata hai, chala jaata hai
-        tl = gsap.timeline({
-          delay: 0.5,
-          onComplete: () => setSantaGone(true),
-        });
+        tl = gsap.timeline({ delay: 0.1, onComplete: () => setSantaGone(true) });
         tl.to(santa, { x: endX, duration: D, ease: "none" }, 0)
           .to(santa, { y: dip, duration: D / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0)
           .fromTo(santa, { rotation: -4 }, { rotation: 3, duration: D, ease: "sine.inOut" }, 0);
 
-        slots.forEach((el, i) => {
+        drops.forEach((el, i) => {
           const r = el.getBoundingClientRect();
           const cx = r.left + r.width / 2;
           const xAtDrop = cx - rootRect.left - sackX;
-          const rowBias = ((r.top - rootRect.top) / heroH) * 0.35;
-          const t = gsap.utils.clamp(0.3, D - 0.5, ((startX - xAtDrop) / travel) * D + rowBias);
+          const rowBias = ((r.top - rootRect.top) / heroH) * 0.25;
+          const t = gsap.utils.clamp(0.2, D - 0.4, ((startX - xAtDrop) / travel) * D + rowBias);
           tl.call(() => ctx.add(() => dropOne(i)), null, t);
         });
 
         if (root.dataset.inview === "false") tl.paused(true);
-        safety = setTimeout(() => setReady(true), (D + 6) * 1000);
       }, root);
+
+      // kuch bhi atke to gifts zaroor dikhne chahiye (aur Santa bhi hat jaaye)
+      safety = setTimeout(() => {
+        if (disposed) return;
+        tl && tl.kill();
+        showAll();
+        setSantaGone(true);
+        setReady(true);
+      }, (santaMode ? D + 4 : 3) * 1000);
     };
 
-    // page ka main thread free hone ke baad hi 3D load karo (PageSpeed / TBT safe)
-    if ("requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(start, { timeout: 1500 });
-    } else {
-      idleId = setTimeout(start, 400);
-    }
+    // thoda sa hi wait: main thread free hote hi start (Santa jaldi aaye)
+    idleId = hasRIC
+      ? window.requestIdleCallback(start, { timeout: 150 })
+      : setTimeout(start, 60);
 
     return () => {
       disposed = true;
-      if ("cancelIdleCallback" in window && typeof idleId === "number") {
-        window.cancelIdleCallback(idleId);
-      }
-      clearTimeout(idleId);
+      if (hasRIC) window.cancelIdleCallback(idleId);
+      else clearTimeout(idleId);
       clearTimeout(safety);
       io.disconnect();
-      ro.disconnect();
       tl && tl.kill();
       ctx && ctx.revert();
-      if (api) api.dispose();
-      apiRef.current = null;
     };
-  }, [reduce]);
+  }, [intro, santaMode]);
 
-  /* khula gift 3D scene me bhi khule */
+  /* gift khulte hi confetti */
   useEffect(() => {
-    const api = apiRef.current;
-    if (!api) return;
-    for (let i = 0; i < SERVICES.length; i++) api.hover(i, i === active);
-  }, [active]);
+    if (active < 0 || reduce) return;
+    const root = rootRef.current;
+    const id = setTimeout(() => {
+      const el = root && root.querySelectorAll("[data-slot]")[active];
+      if (!el || !fxRef.current) return;
+      const r = el.getBoundingClientRect();
+      const rr0 = root.getBoundingClientRect();
+      fxRef.current.burst(r.left + r.width / 2 - rr0.left, r.top + r.height * 0.3 - rr0.top, 22, 0.8);
+    }, 180);
+    return () => clearTimeout(id);
+  }, [active, reduce]);
 
   /* bahar tap / Esc se gift band */
   useEffect(() => {
@@ -1292,26 +1308,57 @@ export default function ChristmasHero() {
     };
   }, [ready]);
 
+  useEffect(() => () => clearTimeout(closeT.current), []);
+
+  const openGift = (i) => {
+    clearTimeout(closeT.current);
+    setActive(i);
+  };
+  const closeGift = (i) => {
+    clearTimeout(closeT.current);
+    closeT.current = setTimeout(() => setActive((a) => (a === i ? -1 : a)), 140);
+  };
+
   const onGiftClick = (e, i) => {
     if (!ready) return;
-    // mouse: hover se already khula hai, click pe band mat karo. touch/keyboard: toggle
-    if (e.nativeEvent.pointerType === "mouse") setActive(i);
-    else setActive((a) => (a === i ? -1 : i));
+    // touch / pen: toggle. mouse + keyboard: pehle khulta hai, dobara click/Enter = service page
+    const touch = lastPtr.current !== "mouse" && e.detail > 0;
+    if (touch) {
+      setActive((a) => (a === i ? -1 : i));
+    } else if (active === i) {
+      navigate(SERVICES[i].href);
+    } else {
+      setActive(i);
+    }
+  };
+
+  const onTilt = (e) => {
+    if (e.pointerType !== "mouse" || reduce) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--ry", `${(px * 16).toFixed(1)}deg`);
+    el.style.setProperty("--rx", `${(-py * 14).toFixed(1)}deg`);
+  };
+  const resetTilt = (e) => {
+    e.currentTarget.style.setProperty("--rx", "0deg");
+    e.currentTarget.style.setProperty("--ry", "0deg");
   };
 
   /* text entrance */
   const wordsParent = {
     hidden: {},
-    show: { transition: { staggerChildren: 0.07, delayChildren: 0.25 } },
+    show: { transition: { staggerChildren: 0.055, delayChildren: 0.15 } },
   };
   const word = {
     hidden: { y: "110%", opacity: 0 },
-    show: { y: 0, opacity: 1, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+    show: { y: 0, opacity: 1, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
   };
   const fadeUp = (delay) => ({
-    initial: reduce ? false : { opacity: 0, y: 24 },
+    initial: reduce ? false : { opacity: 0, y: 22 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
   });
 
   return (
@@ -1319,8 +1366,8 @@ export default function ChristmasHero() {
       ref={rootRef}
       data-inview="true"
       aria-labelledby="mk-xmas-title"
-      className="relative isolate min-h-[100svh] w-full overflow-hidden text-white"
-      style={{ background: "var(--bg-main)" }}
+      className="relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden"
+      style={{ background: "var(--bg-main)", color: "var(--white)" }}
     >
       <style>{CSS}</style>
 
@@ -1333,30 +1380,29 @@ export default function ChristmasHero() {
         decoding="async"
         className="absolute inset-0 -z-30 h-full w-full object-cover"
       />
-
-      {/* Overlay bahut halka: sirf left text ke peeche, aur neeche thoda.
-          Aur kam/zyada karna ho to 0.5 / 0.4 wali values badlo, ya dono div hata do. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-[linear-gradient(90deg,rgba(0,23,31,0.5)_0%,rgba(0,23,31,0.14)_55%,transparent_100%)]"
+        className="absolute inset-0 -z-20"
+        style={{
+          background:
+            "linear-gradient(90deg, color-mix(in srgb, var(--bg-main) 58%, transparent) 0%, color-mix(in srgb, var(--bg-main) 16%, transparent) 55%, transparent 100%)",
+        }}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 -z-20 h-1/3 bg-[linear-gradient(0deg,rgba(0,23,31,0.4),transparent)]"
+        className="absolute inset-x-0 bottom-0 -z-20 h-2/5"
+        style={{
+          background:
+            "linear-gradient(0deg, color-mix(in srgb, var(--bg-main) 62%, transparent), transparent)",
+        }}
       />
 
       <Lights />
-      {!reduce && <FallingCanvas paused={!inView} />}
-
-      {/* ── WEBGL: 3D gifts ────────────────────────── */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[19] h-full w-full"
-      />
+      {!reduce && fxOn && <FallingCanvas paused={!inView} lite={lite} />}
+      {!reduce && <BurstLayer fxRef={fxRef} />}
 
       {/* ── SANTA (ek baar, phir DOM se hat jaata hai) ── */}
-      {!reduce && !santaGone && (
+      {santaMode && !santaGone && (
         <div
           ref={santaRef}
           aria-hidden="true"
@@ -1375,24 +1421,29 @@ export default function ChristmasHero() {
       )}
 
       {/* ── CONTENT ────────────────────────────────── */}
-      <div className="relative z-20 mx-auto w-full max-w-7xl px-5 pb-20 pt-28 sm:px-8 sm:pb-28 lg:pt-36">
-        <div className="grid items-center gap-8 lg:grid-cols-12">
+      <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 pb-5 pt-24 sm:px-8 lg:pt-24">
+        <div className="grid flex-1 items-center gap-6 lg:grid-cols-12">
           {/* copy */}
           <div className="lg:col-span-7">
             <motion.div
-              {...fadeUp(0.1)}
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[rgba(5,25,35,0.6)] px-4 py-1.5 text-sm"
+              {...fadeUp(0.05)}
+              className="mk-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm"
             >
               <Gift size={15} style={{ color: GOLD }} />
-              Christmas Eve Special
+              <span>Christmas Eve Special</span>
+              <span className="mk-chip rounded-full px-2 py-0.5 text-[11px] font-extrabold tracking-wide">
+                30% OFF
+              </span>
             </motion.div>
 
+            {/* h1: tumhara global style (Merriweather + clamp) hi use hota hai */}
             <motion.h1
               id="mk-xmas-title"
               variants={wordsParent}
               initial={reduce ? false : "hidden"}
               animate="show"
-              className="mt-5 text-white [text-shadow:0_4px_30px_rgba(0,0,0,.55)]"
+              className="mt-4 [filter:drop-shadow(0_4px_18px_rgba(0,0,0,.6))]"
+              style={{ color: "var(--white)" }}
             >
               {TITLE_WORDS.map(({ w, hl }, i) => (
                 <span
@@ -1401,11 +1452,7 @@ export default function ChristmasHero() {
                 >
                   <motion.span
                     variants={word}
-                    className={
-                      hl
-                        ? "inline-block bg-[linear-gradient(100deg,#fff1a8,#f6c453_60%,#e8a33d)] bg-clip-text text-transparent"
-                        : "inline-block"
-                    }
+                    className={hl ? "mk-goldtext inline-block" : "inline-block"}
                   >
                     {w}
                   </motion.span>
@@ -1414,13 +1461,15 @@ export default function ChristmasHero() {
             </motion.h1>
 
             <motion.p
-              {...fadeUp(0.9)}
-              className="mt-4 max-w-md text-base text-[#e2eaf4] [text-shadow:0_2px_14px_rgba(0,0,0,.5)] sm:text-lg"
+              {...fadeUp(0.55)}
+              className="mt-3 max-w-xl text-base sm:text-lg [text-shadow:0_2px_14px_rgba(0,0,0,.6)]"
+              style={{ color: "var(--white)", opacity: 0.9 }}
             >
-              Rank higher, sell more and start the new year strong.
+              MakeOlix is gifting you 30% off on SEO, performance marketing, web development, local
+              SEO, ecommerce and social media. Unwrap a gift below and lock in your offer.
             </motion.p>
 
-            <motion.div {...fadeUp(1.05)} className="mt-7 flex flex-wrap items-center gap-4">
+            <motion.div {...fadeUp(0.7)} className="mt-5 flex flex-wrap items-center gap-4">
               <Button href="/contact">Claim 30% Off</Button>
               <Button href="/services" variant="outline">
                 Explore Services
@@ -1428,98 +1477,39 @@ export default function ChristmasHero() {
             </motion.div>
           </div>
 
-          {/* offer seal (tree ki jagah) */}
-          <div className="flex justify-center lg:col-span-5 lg:justify-end lg:pr-8">
-            <motion.div
-              initial={reduce ? false : { opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ type: "spring", stiffness: 90, damping: 14, delay: 1.2 }}
-              className="relative size-[132px] sm:size-[170px] lg:size-[230px]"
-            >
-              <div className="absolute inset-0">
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-6 rounded-full"
-                  style={{
-                    background:
-                      "radial-gradient(closest-side, rgba(246,196,83,.28), rgba(246,196,83,.08) 65%, transparent)",
-                  }}
-                />
-                <svg
-                  viewBox="0 0 200 200"
-                  className="absolute inset-0 h-full w-full"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <path id="mk-seal-ring" d="M100 100 m-83 0 a83 83 0 1 1 166 0 a83 83 0 1 1 -166 0" />
-                  </defs>
-                  <text fill={GOLD} fontSize="12" fontWeight="700" letterSpacing="3.6">
-                    <textPath href="#mk-seal-ring">
-                      CHRISTMAS EVE SPECIAL • ON ALL SERVICES •{" "}
-                    </textPath>
-                  </text>
-                </svg>
-                <div
-                  className="absolute inset-[16%] grid place-items-center overflow-hidden rounded-full border border-[rgba(246,196,83,.75)] shadow-[0_0_40px_rgba(246,196,83,.3)]"
-                  style={{
-                    background:
-                      "radial-gradient(circle at 30% 25%, rgba(246,196,83,.3), rgba(0,23,31,.9) 70%)",
-                  }}
-                >
-                  <div className="relative flex flex-col items-center leading-none">
-                    <div className="flex items-start font-black text-white">
-                      <span className="text-4xl tabular-nums sm:text-5xl lg:text-6xl">
-                        30
-                      </span>
-                      <span className="mt-1 text-base sm:text-xl lg:text-2xl">%</span>
-                    </div>
-                    <span
-                      className="mt-1.5 text-xs font-bold tracking-[0.3em] sm:text-sm lg:text-base"
-                      style={{ color: GOLD }}
-                    >
-                      OFF
-                    </span>
-                  </div>
-                </div>
-              </div>
+          {/* offer badge + countdown (right side) */}
+          <div className="flex flex-col items-center gap-3 lg:col-span-5 lg:justify-self-end lg:pr-6">
+            <OfferBadge reduce={reduce} />
+            <motion.div {...fadeUp(0.9)}>
+              <Countdown />
             </motion.div>
           </div>
         </div>
 
-        {/* services — 3D gifts yahan land hote hain.
-            Hover (desktop) / tap (mobile) -> dabba khulta hai -> service upar pop out hoti hai -> uspe click = page */}
+        {/* services — gifts yahan land hote hain (ab ek hi view me).
+            Hover (desktop) / tap (mobile) -> gift khulta hai -> service card pop hota hai */}
         <ul
           ref={listRef}
-          className="mt-12 grid grid-cols-3 gap-x-3 gap-y-14 sm:grid-cols-6 sm:gap-y-6 lg:mt-16"
+          className="mt-6 grid grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-6 sm:gap-y-4 lg:mt-3 lg:px-10"
         >
-          {SERVICES.map(({ title, Icon, href }, i) => {
+          {SERVICES.map(({ title, Icon, href, desc }, i) => {
             const open = ready && active === i;
             return (
               <li
                 key={title}
                 className={`relative list-none ${open ? "z-40" : "z-0"}`}
                 onPointerEnter={(e) => {
-                  if (ready && e.pointerType === "mouse") setActive(i);
+                  if (ready && e.pointerType === "mouse") openGift(i);
                 }}
                 onPointerLeave={(e) => {
-                  if (e.pointerType === "mouse") setActive((a) => (a === i ? -1 : a));
+                  if (e.pointerType === "mouse") closeGift(i);
                 }}
               >
-                {/* gift (3D canvas isi box ke upar draw hota hai) */}
-                <button
-                  type="button"
-                  data-slot
-                  aria-expanded={open}
-                  aria-label={`${title} — open gift`}
-                  onClick={(e) => onGiftClick(e, i)}
-                  className="relative mx-auto grid aspect-square w-[84px] cursor-pointer place-items-center rounded-2xl bg-transparent outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6c453] sm:w-[104px] lg:w-[120px]"
-                >
-                  {noGL && <Gift size={44} style={{ color: GOLD }} aria-hidden="true" />}
-                </button>
-
-                {/* pop-out service */}
+                {/* service card (gift ke upar) */}
                 <div
-                  className={`pointer-events-none absolute inset-x-0 bottom-[64%] z-40 flex ${POP_ALIGN[i % 3]}`}
+                  className={`absolute inset-x-0 bottom-full z-40 flex pb-7 ${POP_ALIGN[i]} ${
+                    open ? "pointer-events-auto" : "pointer-events-none"
+                  }`}
                 >
                   <Link
                     to={href}
@@ -1527,17 +1517,74 @@ export default function ChristmasHero() {
                     aria-hidden={!open}
                     aria-label={`${title} — 30% off`}
                     onClick={() => setActive(-1)}
-                    className={`flex w-max max-w-[150px] origin-bottom items-center justify-center gap-1.5 rounded-xl border border-[rgba(246,196,83,.75)] bg-[rgba(5,25,35,.9)] px-3 py-2 text-center text-[11px] font-semibold leading-tight text-white shadow-[0_10px_30px_rgba(0,0,0,.45)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:bg-[rgba(10,40,56,.95)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c453] sm:max-w-[170px] sm:text-xs ${
+                    className={`mk-card group block w-[206px] origin-bottom rounded-2xl p-3.5 text-left shadow-[0_18px_40px_rgba(0,0,0,.5)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c453] sm:w-[224px] ${
                       open
-                        ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-                        : "translate-y-[70%] scale-[.25] opacity-0"
+                        ? "translate-y-0 scale-100 opacity-100"
+                        : "translate-y-4 scale-50 opacity-0"
                     }`}
                   >
-                    <Icon size={14} className="shrink-0" style={{ color: GOLD }} />
-                    <span>{title}</span>
-                    <ArrowUpRight size={13} className="shrink-0 opacity-70" />
+                    <span className="flex items-center gap-2.5">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[rgba(246,196,83,.15)] ring-1 ring-[rgba(246,196,83,.45)]">
+                        <Icon size={18} style={{ color: GOLD }} aria-hidden="true" />
+                      </span>
+                      <span className="mk-white text-[13px] font-bold leading-tight">{title}</span>
+                    </span>
+                    <span className="mk-muted mt-2 block text-[11.5px] leading-snug">{desc}</span>
+                    <span className="mt-3 flex items-center justify-between">
+                      <span className="mk-chip rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-wide">
+                        30% OFF
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold"
+                        style={{ color: GOLD }}
+                      >
+                        Explore
+                        <ArrowUpRight
+                          size={13}
+                          className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        />
+                      </span>
+                    </span>
                   </Link>
                 </div>
+
+                {/* gift */}
+                <div
+                  data-drop
+                  className="mx-auto w-[80px] sm:w-[96px] lg:w-[clamp(84px,15svh,118px)]"
+                  style={{ opacity: intro ? 0 : 1 }}
+                >
+                  <div data-squash>
+                    <button
+                      type="button"
+                      data-slot
+                      data-open={open ? "true" : "false"}
+                      aria-expanded={open}
+                      aria-label={`${title} — open gift`}
+                      onPointerDown={(e) => {
+                        lastPtr.current = e.pointerType || "mouse";
+                      }}
+                      onClick={(e) => onGiftClick(e, i)}
+                      onPointerMove={onTilt}
+                      onPointerLeave={resetTilt}
+                      style={{ "--dir": i % 2 ? -1 : 1 }}
+                      className="mk-gift relative block aspect-square w-full cursor-pointer overflow-visible rounded-2xl bg-transparent outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6c453]"
+                    >
+                      <GiftArt idx={i} st={GIFT_STYLES[i % GIFT_STYLES.length]} Icon={Icon} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* hamesha dikhne wala service naam (real link) */}
+                <Link
+                  to={href}
+                  onClick={() => setActive(-1)}
+                  className={`mk-white mt-1.5 block px-1 text-center text-[11px] font-semibold leading-snug transition-[opacity,color] duration-500 hover:!text-[#f6c453] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c453] sm:text-xs [text-shadow:0_2px_10px_rgba(0,0,0,.75)] ${
+                    ready ? "opacity-95" : "opacity-0"
+                  }`}
+                >
+                  {title}
+                </Link>
               </li>
             );
           })}
@@ -1545,11 +1592,11 @@ export default function ChristmasHero() {
 
         <motion.p
           initial={false}
-          animate={{ opacity: ready ? 0.75 : 0 }}
+          animate={{ opacity: ready ? 0.8 : 0 }}
           transition={{ duration: 0.6 }}
-          className="mt-8 text-center text-xs text-white [text-shadow:0_2px_10px_rgba(0,0,0,.6)] sm:text-sm"
+          className="mk-white mt-2 text-center text-xs [text-shadow:0_2px_10px_rgba(0,0,0,.7)]"
         >
-          <span className="hidden sm:inline">Hover on a gift to unwrap a service</span>
+          <span className="hidden sm:inline">Hover on a gift to unwrap a service — click to open it</span>
           <span className="sm:hidden">Tap a gift to unwrap a service</span>
         </motion.p>
       </div>

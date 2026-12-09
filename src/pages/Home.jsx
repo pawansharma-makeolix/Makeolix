@@ -59,8 +59,8 @@ const Home = () => {
         description="Partner with MakeOlix for expert SEO, PPC, social media marketing, website development, and branding services that help businesses generate more traffic, leads, and sales."
       ></SeoMetaDesc>
       <Navbar />
-      <Hero />
-      {/* <ChristmasEveHero></ChristmasEveHero> */}
+      {/* <Hero /> */}
+      <ChristmasEveHero></ChristmasEveHero>
     
       <Trusted></Trusted>
     <About></About>
