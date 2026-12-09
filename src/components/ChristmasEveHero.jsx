@@ -19,7 +19,7 @@ import Button from "./Button"; // <- apne project ke hisaab se path adjust karo
    ════════════════════════════════════════════════════════════ */
 
 // public/ folder wali image. Better: rename -> christmas-eve.webp (chhota size = better LCP)
-const BG_IMAGE = "/Magical Snowy Christmas Village-100kb.webp";
+const BG_IMAGE = "/Magical Snowy Christmas Village-180kb.webp";
 
 // Offer kab khatam hota hai (countdown iske hisaab se chalta hai). Date badal lena.
 // Date nikal jaaye to countdown apne aap hide ho jaata hai.
