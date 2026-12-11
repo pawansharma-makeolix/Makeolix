@@ -20,7 +20,7 @@ import ChristmasEveHero from "../components/ChristmasEveHero";
 const Home = () => {
   const stats = [
     {
-      number: "10+",
+      number: "4+",
       title: "Years of Experience",
       desc: "Expertise honed through a decade of diverse industry challenges.",
     },
