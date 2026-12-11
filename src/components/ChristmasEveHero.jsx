@@ -19,7 +19,7 @@ import Button from "./Button"; // <- apne project ke hisaab se path adjust karo
    ════════════════════════════════════════════════════════════ */
 
 // public/ folder wali image. Better: rename -> christmas-eve.webp (chhota size = better LCP)
-const BG_IMAGE = "/Magical Snowy Christmas Village-180kb.webp";
+const BG_IMAGE = "/Makeolix consulting.webp";
 
 // Offer kab khatam hota hai (countdown iske hisaab se chalta hai). Date badal lena.
 // Date nikal jaaye to countdown apne aap hide ho jaata hai.
@@ -81,10 +81,11 @@ const TITLE_WORDS = [
   { w: "30%", hl: true },
   { w: "Off", hl: true },
   { w: "&" },
-  { w: "Grow" },
-  { w: "Bigger" },
-  { w: "in" },
-  { w: "2027", hl: true },
+  { w: "Make" },
+  { w: "2027" },
+  { w: "Your" },
+  { w: "Biggest", hl: true },
+  { w: "Year" },
 ];
 
 // Santa SVG geometry (sack ka x, drop position nikalne ke liye)
@@ -100,14 +101,6 @@ const GIFT_STYLES = [
   { c1: "#f6f0e2", c2: "#cdbf9d", r1: "#d62839", r2: "#ff6b78", glow: "rgba(255,214,150,.9)" },
   { c1: "var(--blue-3)", c2: "var(--blue-1)", r1: "#f6c453", r2: "#fff1a8", glow: "rgba(255,226,140,.9)" },
   { c1: "#a81c2a", c2: "#5a0b15", r1: "#cfd9e6", r2: "#ffffff", glow: "rgba(255,200,200,.9)" },
-];
-
-// Background me girne wale gift colors [box, ribbon]
-const TOY_COLORS = [
-  ["#d62839", "#f6c453"],
-  ["#0f7a4a", "#f6c453"],
-  ["#1f6fd1", "#e3e9f0"],
-  ["#f1ece0", "#d62839"],
 ];
 
 const CONFETTI = ["#f6c453", "#fff1a8", "#d62839", "#19a86b", "#ffffff", "#5bc0ff"];
@@ -139,21 +132,7 @@ const TRAIL = [
   { cx: 868, cy: 136, r: 2.6, d: 1.1 },
 ];
 
-// Badge ka scalloped starburst path
-const STAR_PATH = (() => {
-  const n = 28;
-  const ro = 77;
-  const ri = 70;
-  let d = "";
-  for (let i = 0; i < n * 2; i++) {
-    const r = i % 2 ? ri : ro;
-    const a = (i * Math.PI) / n - Math.PI / 2;
-    d += `${i ? "L" : "M"}${(100 + Math.cos(a) * r).toFixed(1)} ${(100 + Math.sin(a) * r).toFixed(1)} `;
-  }
-  return d + "Z";
-})();
-
-// Low-end / data-saver device detect (Santa + falling toys skip honge)
+// Low-end / data-saver device detect (Santa skip hoga, snow kam)
 function detectLite() {
   if (typeof window === "undefined") return false;
   const n = navigator;
@@ -176,31 +155,25 @@ const CSS = `
 @keyframes mk-pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.25)}}
 @keyframes mk-trail{0%{opacity:0;transform:translateX(0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateX(80px) scale(1)}}
 @keyframes mk-spin{to{transform:rotate(360deg)}}
-@keyframes mk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes mk-twinkle{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1)}}
-@keyframes mk-shine{0%{transform:translateX(-170%) skewX(-20deg)}55%,100%{transform:translateX(280%) skewX(-20deg)}}
+@keyframes mk-swing{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
 @keyframes mk-shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg) scale(1.02)}40%{transform:rotate(5deg) scale(1.05)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
 
 /* theme helpers (tumhare variables) */
-.mk-muted{color:var(--text-muted)}
 .mk-white{color:var(--white)}
 .mk-glass{background:color-mix(in srgb,var(--bg-soft) 84%,transparent);border:1px solid rgba(246,196,83,.4)}
-.mk-card{background:linear-gradient(160deg,var(--blue-1),var(--bg-main));border:1px solid rgba(246,196,83,.7)}
 .mk-chip{background:linear-gradient(100deg,#fff1a8,#f6c453 60%,#e8a33d);color:var(--bg-main)}
 .mk-goldtext{background:linear-gradient(100deg,#fff1a8,#f6c453 60%,#e8a33d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.mk-dots{background-image:radial-gradient(rgba(255,255,255,.28) 1.5px,transparent 2px);background-size:14px 14px}
 
+/* pendulum: 4deg = jhoolne ka angle, 3.6s = speed. Hover par ruk jaata hai (click aasaan) */
+.mk-swing{transform-origin:50% 0;animation:mk-swing 3.6s ease-in-out infinite}
+.mk-swing:hover,.mk-swing:focus-within{animation-play-state:paused}
 .mk-bulb{animation:mk-bulb 2.4s ease-in-out infinite}
 .mk-bob{animation:mk-bob .7s ease-in-out infinite}
 .mk-leg-a{animation:mk-gallop-a .7s ease-in-out infinite alternate}
 .mk-leg-b{animation:mk-gallop-b .7s ease-in-out infinite alternate}
 .mk-pulse{animation:mk-pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mk-trail{animation:mk-trail 1.7s linear infinite;transform-box:fill-box;transform-origin:center}
-
-/* badge */
-.mk-spin{animation:mk-spin 32s linear infinite;will-change:transform}
-.mk-float{animation:mk-float 4.2s ease-in-out infinite}
-.mk-twinkle{animation:mk-twinkle 2.2s ease-in-out infinite}
-.mk-shine{animation:mk-shine 4.6s ease-in-out infinite}
 
 /* gifts */
 .mk-gift{--rx:0deg;--ry:0deg;transform:perspective(520px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out}
@@ -229,6 +202,20 @@ const CSS = `
   .mk-lid,.mk-icon,.mk-glow,.mk-gift{transition-duration:.01s!important;transition-delay:0s!important}
 }
 `;
+
+/* ════════════════════════════════════════════════════════════
+   SANTA CAP — badge aur service cards ke upar
+   ════════════════════════════════════════════════════════════ */
+function SantaCap({ className = "" }) {
+  return (
+    <svg viewBox="0 0 64 50" className={className} aria-hidden="true">
+      <path d="M8 38C10 18 22 5 37 6C51 7 58 19 58 32L50 33C49 26 46 22 43 21C46 27 47 32 48 38Z" fill="#d62839" />
+      <path d="M37 6C47 8 53 15 55 25C49 17 42 15 34 17C32 12 33 8 37 6Z" fill="#a8172a" />
+      <rect x="3" y="35" width="50" height="12" rx="6" fill="#fff" stroke="#d5dee8" />
+      <circle cx="55" cy="35" r="7.5" fill="#fff" stroke="#d5dee8" />
+    </svg>
+  );
+}
 
 /* ════════════════════════════════════════════════════════════
    1) FAIRY LIGHTS
@@ -270,139 +257,8 @@ function Lights() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   2) FALLING CANVAS — snow + toys (idle ke baad start, hidden tab / off-screen pe pause)
+   2) SNOWFALL CANVAS (idle ke baad start, hidden tab / off-screen pe pause)
    ════════════════════════════════════════════════════════════ */
-function rr(c, x, y, w, h, r) {
-  c.beginPath();
-  c.moveTo(x + r, y);
-  c.arcTo(x + w, y, x + w, y + h, r);
-  c.arcTo(x + w, y + h, x, y + h, r);
-  c.arcTo(x, y + h, x, y, r);
-  c.arcTo(x, y, x + w, y, r);
-  c.closePath();
-}
-
-function drawGift(c, [box, rib]) {
-  c.fillStyle = box;
-  rr(c, 18, 46, 60, 40, 5);
-  c.fill();
-  rr(c, 12, 34, 72, 16, 4);
-  c.fill();
-  c.fillStyle = "rgba(255,255,255,.2)";
-  c.fillRect(14, 35, 68, 5);
-  c.fillStyle = rib;
-  c.fillRect(43, 34, 10, 52);
-  c.strokeStyle = rib;
-  c.lineWidth = 5;
-  c.beginPath();
-  c.ellipse(36, 26, 12, 8, -0.5, 0, Math.PI * 2);
-  c.stroke();
-  c.beginPath();
-  c.ellipse(60, 26, 12, 8, 0.5, 0, Math.PI * 2);
-  c.stroke();
-  c.fillStyle = rib;
-  c.beginPath();
-  c.arc(48, 31, 5, 0, Math.PI * 2);
-  c.fill();
-}
-
-function drawHat(c) {
-  c.fillStyle = "#d62839";
-  c.beginPath();
-  c.moveTo(18, 70);
-  c.quadraticCurveTo(24, 26, 66, 18);
-  c.quadraticCurveTo(76, 42, 80, 70);
-  c.closePath();
-  c.fill();
-  c.fillStyle = "#f6f8fb";
-  rr(c, 12, 64, 76, 16, 8);
-  c.fill();
-  c.beginPath();
-  c.arc(68, 18, 9, 0, Math.PI * 2);
-  c.fill();
-}
-
-function drawStar(c) {
-  c.fillStyle = GOLD;
-  c.strokeStyle = GOLD;
-  c.lineWidth = 5;
-  c.lineJoin = "round";
-  c.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = (i * Math.PI) / 5 - Math.PI / 2;
-    const r = i % 2 ? 19 : 40;
-    const x = 48 + Math.cos(a) * r;
-    const y = 50 + Math.sin(a) * r;
-    if (i) c.lineTo(x, y);
-    else c.moveTo(x, y);
-  }
-  c.closePath();
-  c.fill();
-  c.stroke();
-}
-
-function drawCane(c) {
-  const path = () => {
-    c.beginPath();
-    c.moveTo(34, 90);
-    c.lineTo(34, 38);
-    c.arc(50, 38, 16, Math.PI, 0);
-    c.lineTo(66, 50);
-  };
-  c.lineWidth = 12;
-  c.lineCap = "round";
-  c.strokeStyle = "#ffffff";
-  path();
-  c.stroke();
-  c.lineCap = "butt";
-  c.strokeStyle = "#d62839";
-  c.setLineDash([7, 11]);
-  path();
-  c.stroke();
-  c.setLineDash([]);
-}
-
-function drawBell(c) {
-  c.fillStyle = GOLD;
-  c.beginPath();
-  c.moveTo(22, 68);
-  c.quadraticCurveTo(26, 18, 48, 18);
-  c.quadraticCurveTo(70, 18, 74, 68);
-  c.closePath();
-  c.fill();
-  rr(c, 18, 64, 60, 10, 5);
-  c.fill();
-  c.fillStyle = "#b8862b";
-  c.beginPath();
-  c.arc(48, 80, 7, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = "rgba(255,255,255,.35)";
-  c.beginPath();
-  c.ellipse(38, 40, 5, 14, 0.2, 0, Math.PI * 2);
-  c.fill();
-}
-
-function drawOrnament(c, color) {
-  c.fillStyle = GOLD;
-  rr(c, 41, 14, 14, 12, 3);
-  c.fill();
-  const g = c.createRadialGradient(40, 46, 4, 48, 56, 32);
-  g.addColorStop(0, "#ffffff");
-  g.addColorStop(0.25, color);
-  g.addColorStop(1, color);
-  c.fillStyle = g;
-  c.beginPath();
-  c.arc(48, 56, 28, 0, Math.PI * 2);
-  c.fill();
-}
-
-function makeSprite(draw) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 96;
-  draw(c.getContext("2d"));
-  return c;
-}
-
 function makeFlake(s, randomY) {
   const z = Math.random();
   const bokeh = z > 0.94;
@@ -419,26 +275,9 @@ function makeFlake(s, randomY) {
   };
 }
 
-function makeToy(s, randomY) {
-  const z = Math.random();
-  return {
-    sp: Math.floor(Math.random() * s.toySprites.length),
-    x: Math.random() * s.w,
-    y: randomY ? Math.random() * s.h : -60,
-    size: 20 + z * 24,
-    v: 22 + z * 34,
-    sway: 10 + z * 18,
-    freq: 0.4 + Math.random() * 0.9,
-    ph: Math.random() * Math.PI * 2,
-    rot: Math.random() * Math.PI * 2,
-    vr: (Math.random() - 0.5) * 1.1,
-    a: 0.55 + z * 0.4,
-  };
-}
-
-function FallingCanvas({ paused, lite }) {
+function SnowCanvas({ paused, lite }) {
   const canvasRef = useRef(null);
-  const stateRef = useRef({ flakes: [], toys: [], w: 0, h: 0, sprite: null, toySprites: [] });
+  const stateRef = useRef({ flakes: [], w: 0, h: 0, sprite: null });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -458,19 +297,6 @@ function FallingCanvas({ paused, lite }) {
     sctx.fillRect(0, 0, 64, 64);
     s.sprite = sp;
 
-    // toy sprites (ek baar banate hain) — lite mode me nahi
-    s.toySprites = lite
-      ? []
-      : [
-          ...TOY_COLORS.map((col) => makeSprite((c) => drawGift(c, col))),
-          makeSprite(drawHat),
-          makeSprite(drawStar),
-          makeSprite(drawCane),
-          makeSprite(drawBell),
-          makeSprite((c) => drawOrnament(c, "#d62839")),
-          makeSprite((c) => drawOrnament(c, "#118ab2")),
-        ];
-
     const resize = () => {
       const r = parent.getBoundingClientRect();
       if (!r.width) return;
@@ -482,10 +308,9 @@ function FallingCanvas({ paused, lite }) {
       canvas.height = Math.round(r.height * dpr);
       canvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
       if (widthChanged) {
-        const flakes = lite ? 16 : Math.round(Math.min(60, Math.max(24, r.width / 16)));
-        const toys = lite ? 0 : r.width < 640 ? 5 : r.width < 1024 ? 8 : 11;
-        s.flakes = Array.from({ length: flakes }, () => makeFlake(s, true));
-        s.toys = Array.from({ length: toys }, () => makeToy(s, true));
+        // snow zyada/kam karni ho to ye numbers badlo
+        const count = lite ? 20 : Math.round(Math.min(90, Math.max(32, r.width / 13)));
+        s.flakes = Array.from({ length: count }, () => makeFlake(s, true));
       }
     };
     resize();
@@ -523,23 +348,6 @@ function FallingCanvas({ paused, lite }) {
         }
         ctx.globalAlpha = f.a;
         ctx.drawImage(s.sprite, f.x - f.r * 2, f.y - f.r * 2, f.r * 4, f.r * 4);
-      }
-
-      for (let i = 0; i < s.toys.length; i++) {
-        const o = s.toys[i];
-        o.y += o.v * dt;
-        o.x += (Math.cos((t / 1000) * o.freq + o.ph) * o.sway + wind * 0.6) * dt;
-        o.rot += o.vr * dt;
-        if (o.y > s.h + 60) {
-          s.toys[i] = makeToy(s, false);
-          continue;
-        }
-        ctx.globalAlpha = o.a;
-        ctx.save();
-        ctx.translate(o.x, o.y);
-        ctx.rotate(o.rot);
-        ctx.drawImage(s.toySprites[o.sp], -o.size / 2, -o.size / 2, o.size, o.size);
-        ctx.restore();
       }
       ctx.globalAlpha = 1;
     };
@@ -776,116 +584,64 @@ function GiftArt({ idx, st, Icon }) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   5) OFFER BADGE — gold starburst seal
+   5) GIFT CARD — hover/tap par khulne wala "wrapped gift"
    ════════════════════════════════════════════════════════════ */
-function OfferBadge({ reduce }) {
+function GiftCard({ st, title, desc, Icon }) {
+  const wrap = { background: `linear-gradient(150deg, ${st.c1}, ${st.c2})` };
+  const ribbon = { background: `linear-gradient(90deg, ${st.r1}, ${st.r2}, ${st.r1})` };
+
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, scale: 0.5, rotate: -20 }}
-      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-      transition={{ type: "spring", stiffness: 90, damping: 13, delay: 0.5 }}
-      className="relative size-[132px] sm:size-[170px] lg:size-[clamp(170px,31svh,240px)]"
-    >
-      <div className="mk-anim mk-float absolute inset-0">
-        <div
-          aria-hidden="true"
-          className="absolute -inset-8 rounded-full"
-          style={{
-            background:
-              "radial-gradient(closest-side, rgba(246,196,83,.32), rgba(246,196,83,.08) 65%, transparent)",
-          }}
-        />
+    <span className="relative block pt-5 drop-shadow-[0_18px_26px_rgba(0,0,0,.55)]">
+      {/* bow */}
+      <svg viewBox="0 0 90 34" className="absolute left-1/2 top-0 w-[76px] -translate-x-1/2" aria-hidden="true">
+        <path d="M45 30C24 32 4 18 14 7C26-4 42 14 45 30Z" fill={st.r1} stroke="rgba(0,0,0,.25)" />
+        <path d="M45 30C66 32 86 18 76 7C64-4 48 14 45 30Z" fill={st.r1} stroke="rgba(0,0,0,.25)" />
+        <ellipse cx="45" cy="28" rx="7" ry="6" fill={st.r2} stroke="rgba(0,0,0,.25)" />
+      </svg>
 
-        {/* rotating text ring */}
-        <svg
-          viewBox="0 0 200 200"
-          className="mk-anim mk-spin absolute inset-0 h-full w-full"
-          aria-hidden="true"
-        >
-          <defs>
-            <path id="mk-seal-ring" d="M100 100 m-90 0 a90 90 0 1 1 180 0 a90 90 0 1 1 -180 0" />
-          </defs>
-          <text fill={GOLD} fontSize="11" fontWeight="700">
-            <textPath href="#mk-seal-ring" textLength="560" lengthAdjust="spacing">
-              CHRISTMAS EVE SPECIAL • ON ALL SERVICES • LIMITED TIME •
-            </textPath>
-          </text>
-        </svg>
+      {/* lid */}
+      <span className="relative z-10 block h-6 overflow-hidden rounded-lg shadow-[0_4px_8px_rgba(0,0,0,.35)]" style={wrap}>
+        <span className="mk-dots absolute inset-0" />
+        <span className="absolute inset-y-0 left-1/2 w-6 -translate-x-1/2" style={ribbon} />
+      </span>
 
-        {/* starburst + content */}
-        <svg
-          viewBox="0 0 200 200"
-          className="absolute inset-0 h-full w-full"
-          role="img"
-          aria-label="30 percent off on all services"
-        >
-          <defs>
-            <linearGradient id="mk-star-g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#fff1a8" />
-              <stop offset=".55" stopColor="#f6c453" />
-              <stop offset="1" stopColor="#d9962a" />
-            </linearGradient>
-            <radialGradient id="mk-core-g" cx=".3" cy=".25" r=".9">
-              <stop offset="0" style={{ stopColor: "var(--blue-1)" }} />
-              <stop offset=".75" style={{ stopColor: "var(--bg-main)" }} />
-            </radialGradient>
-            <linearGradient id="mk-num-g" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="1" stopColor="#ffe08a" />
-            </linearGradient>
-          </defs>
-          <path d={STAR_PATH} fill="url(#mk-star-g)" />
-          <circle cx="100" cy="100" r="60" fill="url(#mk-core-g)" stroke="rgba(255,241,168,.9)" strokeWidth="1.5" />
-          <circle cx="100" cy="100" r="54" fill="none" stroke={GOLD} strokeOpacity=".5" strokeWidth=".8" strokeDasharray="2 3" />
-          <text x="94" y="112" textAnchor="middle" fontSize="50" fontWeight="900" fill="url(#mk-num-g)">
-            30
-          </text>
-          <text x="128" y="94" textAnchor="middle" fontSize="20" fontWeight="900" fill="url(#mk-num-g)">
-            %
-          </text>
-          <text x="100" y="131" textAnchor="middle" fontSize="16" fontWeight="800" letterSpacing="7" fill={GOLD}>
-            OFF
-          </text>
-          <text x="100" y="146" textAnchor="middle" fontSize="6.5" fontWeight="700" letterSpacing="2.2" style={{ fill: "var(--white)" }}>
-            ALL SERVICES
-          </text>
-        </svg>
+      {/* box */}
+      <span className="relative mx-1.5 block overflow-hidden rounded-b-xl px-2.5 pb-2.5 pt-2.5" style={wrap}>
+        <span className="mk-dots absolute inset-0" />
+        <span className="absolute inset-y-0 left-1/2 w-6 -translate-x-1/2" style={ribbon} />
 
-        {/* shine sweep */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-[14%] overflow-hidden rounded-full">
-          <div
-            className="mk-anim mk-shine absolute inset-y-0 left-0 w-1/3"
-            style={{
-              background: "linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent)",
-            }}
-          />
-        </div>
+        {/* gift tag (content) */}
+        <span className="relative block rounded-lg border border-dashed border-[#b9a273] bg-[#fffaf0] p-3 text-[#13293a]">
+          <span className="flex items-center gap-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full text-white" style={wrap}>
+              <Icon
+                size={16}
+                aria-hidden="true"
+                // cream wali wrapping par dark icon, warna white
+                style={{ color: st.c1 === "#f6f0e2" ? "#13293a" : "#fff" }}
+              />
+            </span>
+            <span className="text-[13px] font-bold leading-tight">{title}</span>
+          </span>
+          <span className="mt-2 block text-[11.5px] leading-snug text-[#43566a]">{desc}</span>
+          <span className="mt-2.5 flex items-center justify-end gap-1 text-[11px] font-bold text-[#b01c2e]">
+            Explore
+            <ArrowUpRight
+              size={13}
+              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </span>
+        </span>
+      </span>
 
-        {/* sparkles */}
-        {[
-          ["6%", "14%", "0s", 14],
-          ["88%", "22%", ".7s", 11],
-          ["80%", "88%", "1.3s", 13],
-        ].map(([l, t, d, s], i) => (
-          <svg
-            key={i}
-            viewBox="0 0 24 24"
-            width={s}
-            height={s}
-            aria-hidden="true"
-            className="mk-anim mk-twinkle absolute"
-            style={{ left: l, top: t, animationDelay: d }}
-          >
-            <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5Z" fill="#fff6c8" />
-          </svg>
-        ))}
-      </div>
-    </motion.div>
+      {/* santa cap */}
+      <SantaCap className="absolute -left-3 -top-1 z-20 w-14 -rotate-[22deg]" />
+    </span>
   );
 }
 
 /* ════════════════════════════════════════════════════════════
-   6) COUNTDOWN — badge ke neeche (right side)
+   6) COUNTDOWN — top se latakta pendulum
    ════════════════════════════════════════════════════════════ */
 function Countdown() {
   const [left, setLeft] = useState(() => OFFER_END - Date.now());
@@ -897,33 +653,44 @@ function Countdown() {
   const s = Math.floor(left / 1000);
   const parts = [
     ["Days", Math.floor(s / 86400)],
-    ["Hrs", Math.floor((s % 86400) / 3600)],
-    ["Min", Math.floor((s % 3600) / 60)],
-    ["Sec", s % 60],
+    ["Hours", Math.floor((s % 86400) / 3600)],
+    ["Mins", Math.floor((s % 3600) / 60)],
+    ["Secs", s % 60],
   ];
   return (
-    <div
-      className="mk-glass rounded-2xl px-3 py-2.5 text-center"
-      role="timer"
-      aria-label="Offer ends in"
-    >
-      <div className="mk-muted mb-1.5 text-[10px] font-semibold uppercase tracking-[0.22em]">
-        Offer ends in
-      </div>
-      <div className="flex justify-center gap-1.5">
-        {parts.map(([l, v]) => (
-          <div
-            key={l}
-            className="min-w-[48px] rounded-lg border border-[rgba(246,196,83,.3)] bg-[rgba(0,0,0,.28)] px-2 py-1.5"
-          >
-            <div className="mk-white text-lg font-extrabold leading-none tabular-nums">
-              {String(v).padStart(2, "0")}
-            </div>
-            <div className="mt-1 text-[8px] uppercase tracking-[0.18em]" style={{ color: GOLD }}>
-              {l}
-            </div>
+    // Wrapper top-center me fix hai, andar wala div pendulum ki tarah jhoolta hai.
+    // Position: lg:left-[60%] (exact center chahiye to lg:left-1/2). Dori ki lambai: h-24
+    <div className="pointer-events-none absolute left-1/2 top-0 z-[26] -translate-x-1/2 lg:left-[60%]">
+      <div className="mk-anim mk-swing flex flex-col items-center">
+        {/* dori + knot */}
+        <span aria-hidden="true" className="block h-24 w-[2px] bg-[#f6c453]/80" />
+        <span aria-hidden="true" className="-mb-1.5 block size-3 rounded-full border-2 border-[#f6c453] bg-[#13293a]" />
+
+        <div className="pointer-events-auto w-[236px] rounded-2xl border border-[#f6c453]/50 bg-black/30 p-2.5 backdrop-blur-[2px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="mk-white text-xs font-bold [text-shadow:0_2px_8px_rgba(0,0,0,.8)]">
+              Offer ends in
+            </span>
+            <Link
+              to="/contact-us"
+              className="mk-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Grab now
+              <ArrowUpRight size={12} aria-hidden="true" />
+            </Link>
           </div>
-        ))}
+
+          <div className="mt-2 grid grid-cols-4 gap-1.5" role="timer" aria-label="Offer ends in">
+            {parts.map(([l, v]) => (
+              <div key={l} className="mk-white rounded-lg border border-white/15 bg-white/5 py-1 text-center">
+                <div className="text-base font-extrabold leading-none tabular-nums">
+                  {String(v).padStart(2, "0")}
+                </div>
+                <div className="mt-1 text-[9px] leading-none opacity-80">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1398,8 +1165,11 @@ export default function ChristmasHero() {
       />
 
       <Lights />
-      {!reduce && fxOn && <FallingCanvas paused={!inView} lite={lite} />}
+      {!reduce && fxOn && <SnowCanvas paused={!inView} lite={lite} />}
       {!reduce && <BurstLayer fxRef={fxRef} />}
+
+      {/* ── PENDULUM COUNTDOWN ── */}
+      <Countdown />
 
       {/* ── SANTA (ek baar, phir DOM se hat jaata hai) ── */}
       {santaMode && !santaGone && (
@@ -1421,20 +1191,37 @@ export default function ChristmasHero() {
       )}
 
       {/* ── CONTENT ────────────────────────────────── */}
-      <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 pb-5 pt-24 sm:px-8 lg:pt-24">
+      <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 pb-5 pt-52 sm:px-8 lg:pt-28">
         <div className="grid flex-1 items-center gap-6 lg:grid-cols-12">
           {/* copy */}
           <div className="lg:col-span-7">
-            <motion.div
-              {...fadeUp(0.05)}
-              className="mk-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm"
-            >
-              <Gift size={15} style={{ color: GOLD }} />
-              <span>Christmas Eve Special</span>
-              <span className="mk-chip rounded-full px-2 py-0.5 text-[11px] font-extrabold tracking-wide">
-                30% OFF
-              </span>
-            </motion.div>
+            {/* badge + uspe girne wali santa cap */}
+            <div className="relative inline-block">
+              <motion.div
+                {...fadeUp(0.05)}
+                className="mk-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm"
+              >
+                <Gift size={15} style={{ color: GOLD }} />
+                <span>Christmas Eve Special</span>
+                <span className="mk-chip rounded-full px-2 py-0.5 text-[11px] font-extrabold tracking-wide">
+                  30% OFF
+                </span>
+              </motion.div>
+
+              <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-4 -top-6 z-10 w-12"
+                initial={reduce ? false : { y: -180, rotate: 80, opacity: 0 }}
+                animate={{ y: 0, rotate: -24, opacity: 1 }}
+                transition={{
+                  y: { type: "spring", stiffness: 170, damping: 11, delay: 0.9 },
+                  rotate: { type: "spring", stiffness: 90, damping: 10, delay: 0.9 },
+                  opacity: { duration: 0.2, delay: 0.9 },
+                }}
+              >
+                <SantaCap className="w-full drop-shadow-[0_4px_6px_rgba(0,0,0,.5)]" />
+              </motion.div>
+            </div>
 
             {/* h1: tumhara global style (Merriweather + clamp) hi use hota hai */}
             <motion.h1
@@ -1465,35 +1252,28 @@ export default function ChristmasHero() {
               className="mt-3 max-w-xl text-base sm:text-lg [text-shadow:0_2px_14px_rgba(0,0,0,.6)]"
               style={{ color: "var(--white)", opacity: 0.9 }}
             >
-              MakeOlix is gifting you 30% off on SEO, performance marketing, web development, local
-              SEO, ecommerce and social media. Unwrap a gift below and lock in your offer.
+              MakeOlix is gifting you big savings on SEO, performance marketing, web development, local SEO, ecommerce, and social media. Pick a gift below and lock in your offer.
             </motion.p>
 
             <motion.div {...fadeUp(0.7)} className="mt-5 flex flex-wrap items-center gap-4">
-              <Button href="/contact">Claim 30% Off</Button>
+              <Button href="/contact-us">Claim Now</Button>
               <Button href="/about-us" variant="outline">
                 Know More
               </Button>
             </motion.div>
           </div>
 
-          {/* offer badge + countdown (right side) */}
-          <div className="flex flex-col items-center gap-3 lg:col-span-5 lg:justify-self-end lg:pr-6">
-            <OfferBadge reduce={reduce} />
-            <motion.div {...fadeUp(0.9)}>
-              <Countdown />
-            </motion.div>
-          </div>
         </div>
 
         {/* services — gifts yahan land hote hain (ab ek hi view me).
-            Hover (desktop) / tap (mobile) -> gift khulta hai -> service card pop hota hai */}
+            Hover (desktop) / tap (mobile) -> gift khulta hai -> gift card pop hota hai */}
         <ul
           ref={listRef}
           className="mt-6 grid grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-6 sm:gap-y-4 lg:mt-3 lg:px-10"
         >
           {SERVICES.map(({ title, Icon, href, desc }, i) => {
             const open = ready && active === i;
+            const st = GIFT_STYLES[i % GIFT_STYLES.length];
             return (
               <li
                 key={title}
@@ -1505,7 +1285,7 @@ export default function ChristmasHero() {
                   if (e.pointerType === "mouse") closeGift(i);
                 }}
               >
-                {/* service card (gift ke upar) */}
+                {/* gift card (box ke upar) */}
                 <div
                   className={`absolute inset-x-0 bottom-full z-40 flex pb-7 ${POP_ALIGN[i]} ${
                     open ? "pointer-events-auto" : "pointer-events-none"
@@ -1515,36 +1295,15 @@ export default function ChristmasHero() {
                     to={href}
                     tabIndex={open ? 0 : -1}
                     aria-hidden={!open}
-                    aria-label={`${title} — 30% off`}
+                    aria-label={title}
                     onClick={() => setActive(-1)}
-                    className={`mk-card group block w-[206px] origin-bottom rounded-2xl p-3.5 text-left shadow-[0_18px_40px_rgba(0,0,0,.5)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c453] sm:w-[224px] ${
+                    className={`group block w-[210px] shrink-0 origin-bottom rounded-xl text-left transition-[transform,opacity] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6c453] sm:w-[228px] ${
                       open
                         ? "translate-y-0 scale-100 opacity-100"
                         : "translate-y-4 scale-50 opacity-0"
                     }`}
                   >
-                    <span className="flex items-center gap-2.5">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[rgba(246,196,83,.15)] ring-1 ring-[rgba(246,196,83,.45)]">
-                        <Icon size={18} style={{ color: GOLD }} aria-hidden="true" />
-                      </span>
-                      <span className="mk-white text-[13px] font-bold leading-tight">{title}</span>
-                    </span>
-                    <span className="mk-muted mt-2 block text-[11.5px] leading-snug">{desc}</span>
-                    <span className="mt-3 flex items-center justify-between">
-                      <span className="mk-chip rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-wide">
-                        30% OFF
-                      </span>
-                      <span
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold"
-                        style={{ color: GOLD }}
-                      >
-                        Explore
-                        <ArrowUpRight
-                          size={13}
-                          className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                        />
-                      </span>
-                    </span>
+                    <GiftCard st={st} title={title} desc={desc} Icon={Icon} />
                   </Link>
                 </div>
 
@@ -1570,7 +1329,7 @@ export default function ChristmasHero() {
                       style={{ "--dir": i % 2 ? -1 : 1 }}
                       className="mk-gift relative block aspect-square w-full cursor-pointer overflow-visible rounded-2xl bg-transparent outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6c453]"
                     >
-                      <GiftArt idx={i} st={GIFT_STYLES[i % GIFT_STYLES.length]} Icon={Icon} />
+                      <GiftArt idx={i} st={st} Icon={Icon} />
                     </button>
                   </div>
                 </div>
