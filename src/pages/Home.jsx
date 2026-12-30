@@ -16,6 +16,7 @@ import CTAMarquee from "../components/CTAMarquee";
 import GoogleReviewsWidget from "../components/GoogleReviewsWidget";
 import SeoMetaDesc from "../components/SeoMetaDesc";
 import ChristmasEveHero from "../components/ChristmasEveHero";
+import NewYearHero from "./NewYearHero";
 
 const Home = () => {
   const stats = [
@@ -60,7 +61,8 @@ const Home = () => {
       ></SeoMetaDesc>
       <Navbar />
       {/* <Hero /> */}
-      <ChristmasEveHero></ChristmasEveHero>
+      {/* <ChristmasEveHero></ChristmasEveHero> */}
+      <NewYearHero></NewYearHero>
     
       <Trusted></Trusted>
     <About></About>
