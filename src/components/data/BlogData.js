@@ -1,6 +1,563 @@
 import { link, text } from "framer-motion/client";
 
 export const BlogData = {
+  "best-seo-agency-in-india": {
+    image: "/Global SEO Growth Workspace-100kb.webp",
+
+    description: "Best SEO Agency in India for US Small Businesses",
+
+    publishedAt: "2026-12-28",
+    updatedAt: "2026-12-28",
+    metaTitle: "Best SEO Agency in India for US Small Businesses",
+  authorId: "author-1",
+  views: 1240,
+
+    metaDescription:
+      "How US small businesses can choose the best SEO agency in India, what SEO costs, what to ask, and whether it’s worth it.",
+    sections: [
+      {
+        type: "hero",
+        data: {
+          title: "Best SEO Agency in India for US Small Businesses",
+        },
+      },
+      {
+        type: "blogcontent",
+        data: {
+          blocks: [
+            {
+              type: "image",
+              src: "/Global SEO Growth Workspace-100kb.webp",
+              alt: "desc",
+            },
+            {
+              type: "para",
+              text: "The best SEO agency in India for a US business knows how your customers search, writes in clear US English, and ties its work to calls, leads, or sales. A low price alone can’t tell you that.",
+            },
+            {
+              type: "para",
+              text: "This guide explains how SEO works, what it costs in the US, and how to hire from India with confidence.",
+            },
+            
+            {
+              type: "h2",
+              text: "What Is SEO And How It Works For Small Businesses",
+            },
+            
+            {
+              type: "para",
+              text: "SEO (search engine optimization) is the work of helping your website show up when people search for what you sell. You don’t pay Google for each click.",
+            },
+            {
+              type: "para",
+              text: "It works in three steps:",
+            },
+        {
+              type: "steps",
+              items: [
+                {
+                  title: "Google finds your pages",
+                  description:
+                    "Your site needs to load well on phones and be easy to crawl.",
+                },
+                {
+                  title: "Google understands them",
+                  description:
+                    "Each page should clearly say what you offer, who it’s for, and where.",
+                },
+                {
+                  title: "Google ranks them",
+                  description:
+                    "Helpful content, real reviews, and links from trusted sites help you move up.",
+                },
+                
+              ],
+            },
+           {
+            type: "para",
+            text: "Say you run a bakery in Austin. Someone searches “custom birthday cake near me.” SEO helps your cake page and your Google Business Profile show up right then.",
+           },
+            {
+              type: "h2",
+              text: "AEO vs GEO",  
+            },
+           
+            {
+              type: "para",
+              text: "AEO (Answer Engine Optimization) helps your content become the direct answer to a question, such as a featured snippet or a voice reply. GEO (Generative Engine Optimization) helps AI tools like ChatGPT, Gemini, and Google’s AI Overviews mention or cite your brand.",  
+                 
+            },
+            {
+              type: "para",
+              text: "AEO vs SEO vs GEO",  
+                 
+            },
+{
+  type: "table",
+  data: {
+    headers: ["Term", "Main Goal", "Example Win"],
+    rows: [
+      [
+        "SEO",
+        "Rank in search results",
+        "Your page shows on page one",
+      ],
+      [
+        "AEO",
+        "Be the direct answer",
+        "Google shows your short answer on top",
+      ],
+      [
+        "GEO",
+        "Be named by AI tools",
+        "An AI reply cites your business",
+      ],
+    ],
+  },
+},         
+   {
+              type: "para",
+              text: "The geo vs seo debate can sound like you must pick one. You don’t. Google says SEO best practices still apply to its AI search features. In short, SEO is the base, while AEO and GEO build on it.",
+               links: [
+                {
+                  word: "Google says",
+                  url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+                  newTab: true,
+                },
+              ],
+            },
+            {
+  type: "image",
+  src: "/SEO Foundation Pyramid_ GEO AEO and SEO-100kb.webp",
+  alt: "Comparison of SEO, AEO and GEO strategies",
+  caption: "Understanding the difference between SEO, AEO and GEO.",
+},
+{
+type: "h2",
+text: "Why SEO Is Important For Small Business",
+},
+            {
+              type: "para",
+              text: "Your buyers search before they buy. BrightLocal’s 2026 survey found that 97% of US consumers read reviews for local businesses.",  
+               links: [
+                {
+                  word: "BrightLocal’s 2026 survey",
+                  url: "https://www.brightlocal.com/research/local-consumer-review-survey/",
+                  newTab: true,
+                },
+              ],
+            },
+            {
+              type: "para",
+              text: "Search is also changing fast. In the same research, the share of people using AI tools to find local businesses jumped from 6% to 45% in one year.",  
+              
+            },
+              {
+              type: "para",
+              text: "There’s a catch, too. A Pew Research Center study found that US users clicked a regular result in 8% of visits when an AI summary showed up, compared with 15% without one.",  
+               links: [
+                {
+                  word: "Pew Research Center study",
+                  url: "https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/",
+                  newTab: true,
+                },
+              ],
+            },
+              {
+              type: "para",
+              text: "So ranking alone isn’t enough anymore. You want your business to be clear, trusted, and easy to quote.",  
+              
+            },
+            {
+              type: "h2",
+              text: "Is SEO Worth It For Small Business",  
+            },
+            
+            {
+              type: "para",
+              text: "Yes, SEO is worth it for most small businesses whose customers search online and who can wait a few months for results. It’s a weak choice if you need sales this week.",
+            },
+            {
+              type: "para",
+              text: "Use this quick math. Suppose you spend $500 a month and earn $50 profit from each new customer. You need 10 extra customers a month from SEO just to break even.",
+             
+            },
+            {
+              type: "para",
+              text: "Can your market give you that? If yes, SEO makes sense. If not, start smaller with local SEO. (These numbers are only an example, so use your own.)",
+            },
+            {
+              type: "h2",
+              text: "Which Business Needs SEO",
+            },
+            {
+              type: "list",
+              heading:
+                "Any business that people look for online can use SEO. It helps these the most:",
+              items: [
+                "Local services: clinics, salons, tutoring centers, plumbers, and lawyers.",
+                "Online stores: brands on Shopify, WooCommerce, or Magento. Ecommerce SEO services work on category pages, product pages, and site speed so shoppers can find your items.",
+                "B2B firms and software companies: buyers compare options for weeks before they call.",
+                "Agencies: those that sell SEO but don’t have a team to do it.",
+                
+              ],
+            },
+            {
+              type: "para",
+              text: "For that last group, white label SEO means an expert team does the work and you deliver it under your own brand. An SEO reseller sells another provider’s SEO service to clients. The two overlap, but they aren’t always the same. See our guide on white label SEO vs SEO reseller before you choose a partner.",
+              links: [
+                {
+                  word: "white label SEO vs SEO reseller ",
+                  url: "https://makeolix.com/blog/white-label-seo-vs-seo-reseller-whats-the-difference",
+                },
+              ],
+            },
+            {
+              type: "h2",
+              text: "How Much Does SEO Cost For A Small Business",
+            },
+            {
+              type: "para",
+              text: "It depends on how you pay and how much work your site needs. Ahrefs surveyed 439 SEO providers around the world and found:",
+              links: [
+                {
+                  word: "Ahrefs surveyed 439 SEO providers",
+                  url: "https://ahrefs.com/blog/seo-pricing",
+                  newTab: true,
+                },
+              ],
+            },
+               {
+              type: "list",
+              
+              items: [
+                "78.2% charge a monthly fee.",
+                "The most common monthly fee is $501 to $1,000.",
+                "The most common hourly rate is $75 to $100.",
+                "Local SEO averages $1,557 a month.",
+                
+              ],
+            }, 
+
+  {
+              type: "para",
+              text: "Four things push your price up: more pages, tougher competitors, more locations, and a website with technical problems.",
+            },
+  {
+              type: "h2",
+              text: "How Much Does SEO Cost For A Small Business In USA",
+            },
+              {
+              type: "para",
+              text: "As a planning range, a US small business can expect about $500 to $2,500 a month. National campaigns and busy industries often cost more.",
+            },
+              {
+              type: "para",
+              text: "The Ahrefs survey is global, but it’s a useful guide. Freelancers averaged about $1,349 a month, while agencies averaged $3,209. A freelancer may suit one small site. An agency makes sense when you need writing, technical fixes, and link building together.",
+            },
+              {
+              type: "para",
+              text: "Many US owners search for an SEO agency India because costs there are often lower. In the same Ahrefs survey, 76% of India-based SEOs charged $1,000 or less a month.",
+            },
+              {
+              type: "h2",
+              text: "How Much Does SEO Cost For A Small Business In India",
+            },
+
+{
+              type: "para",
+              text: "Small businesses in India often pay ₹15,000 to ₹40,000 a month, based on a 2026 Indian agency rate guide.",
+              links: [
+                {
+                  word: "2026 Indian agency rate guide",
+                  url: "https://www.teamtweaks.com/blog/seo-cost-in-india/",
+                  newTab: true,
+                },
+              ],
+            },
+{
+              type: "para",
+              text: "Those are local rates. A US account may be priced differently, so ask for a written quote in dollars.",
+             
+            },
+{
+              type: "h2",
+              text: "Best SEO agencies in India to compare",
+             
+            },
+{
+              type: "para",
+              text: "MakeOlix publishes this guide and is on the list, so weigh that. This isn’t a ranking. Check each agency’s current services and prices yourself.",
+             
+            },
+            {
+  type: "table",
+  data: {
+    headers: ["Agency", "Good to know", "May suit"],
+    rows: [
+      [
+        {
+          text: "MakeOlix Consulting",
+          url: "https://makeolix.com/",
+        },
+        "Noida and Dover, Delaware; started in 2022",
+        "Small businesses, online stores, white label work",
+      ],
+      [
+        {
+          text: "Techmagnate",
+          url: "https://clutch.co/profile/techmagnate",
+        },
+        "New Delhi; started in 2006",
+        "Larger brands that want a long track record",
+      ],
+      [
+        {
+          text: "PageTraffic",
+          url: "https://clutch.co/profile/pagetraffic",
+        },
+        "Client reviews cover technical SEO, content, and links",
+        "Firms that need link building",
+      ],
+      [
+        {
+          text: "EZ Rankings",
+          url: "https://menafn.com/1111231730/Top-10-The-Best-AEO-Agencies-In-India",
+        },
+        "Wide digital marketing services, including AEO",
+        "Buyers who want several services in one place",
+      ],
+      [
+        {
+          text: "SEO Discovery",
+          url: "https://business2community.com/agencies/best-seo-agencies-india",
+        },
+        "Offers local, global, and ecommerce SEO",
+        "Businesses selling in more than one market",
+      ],
+    ],
+  },
+},
+
+{
+type: "h2",
+text:"How to choose the best SEO agency in India"
+
+},
+{
+              type: "list",
+              heading:"Before you pay, ask for these:",
+              items: [
+                "A short audit of your own website, in plain words.",
+                "A list of the work you’ll get each month.",
+                "One or two past results you can check.",
+                "Reports that show leads or sales along with rankings.",
+                "Clear contract and cancel terms.",
+                
+              ],
+            },             
+           
+            {
+              type: "para",
+              text: "Read reviews on more than one site, including the unhappy ones. Then talk to the person who’ll actually handle your account.",
+            },
+            {
+              type: "h2",
+              text: "What US businesses should check before hiring in India",
+            },
+            {
+              type: "list",
+         
+              items: [
+                "Time zones: India is 9.5 to 10.5 hours ahead of US Eastern time. Agree on a fixed weekly call.",
+                "Writing: ask for a US English sample written for buyers like yours.",
+                "Payment: confirm the currency, any transfer fees, and the notice period.",
+                "US knowledge: ask which US markets and industries the team has worked in.",
+                
+                
+              ],
+            },  
+            {
+              type: "h2",
+              text: "Why consider MakeOlix",
+            },
+            {
+              type: "para",
+              text: "MakeOlix Consulting is a digital marketing agency with a US office in Dover, Delaware, and a team based in Noida, India. You can ask us about:",
+              links: [
+                {
+                  word: "MakeOlix Consulting",
+                  url: "https://makeolix.com/",
+                 
+                },
+              ],
+            },
+            {
+              type: "list",
+              
+              items: [
+                "Small business SEO and local SEO.",
+                "Ecommerce SEO for online stores.",
+                "White label and reseller SEO for US agencies.",
+                "Website design and paid ads.",
+              
+              ],
+            },
+            {
+              type: "para",
+              text: "A client example: for Lucas Robert Design, an online jewelry business, our work included an SEO audit, keyword research, on-page fixes, content planning, and competitor research. In a public review, the client said the work was affordable and effective.",
+              links: [
+                {
+                  word: "public review",
+                  url: "https://clutch.co/profile/makeolix-consulting",
+                  newTab: true,
+                },
+              ],
+            },
+            {
+              type: "para",
+              text: "To talk to us, visit makeolix.com or call +91 74283 34594. Put us through the same checklist as anyone else.",
+            },
+            {
+              type: "h2",
+              text: "Low Cost SEO Services For Small Business",
+            },
+            {
+              type: "para",
+              text: "Low cost SEO can work when the scope is small and honest. It fails when a cheap package promises everything.",
+            },
+          
+
+           
+            
+            
+           
+             {
+              type: "list",
+              heading: "Affordable SEO services for small businesses should start with the basics that bring the most value:",
+              items: [
+                "Fix your Google Business Profile.",
+                "Improve your main service or product pages.",
+                "Repair broken links and slow pages.",
+                "Publish one or two useful articles a month.",
+                "Ask happy customers for honest reviews.",
+                
+              ],
+            },
+            
+          {
+              type: "para",
+              text: "Be careful with offers built on hundreds of directory links or copied blogs. Very cheap packages often rely on this kind of thin work.",
+           
+            },
+             {
+              type: "para",
+              text: "The best small business SEO services aren’t always the biggest ones. They match your goal and budget. If you want affordable small business SEO services, see the MakeOlix small business SEO services page and ask what’s included.",
+              links: [
+                {
+                  word: "small business SEO services",
+                  url: "https://makeolix.com/services/small-business-seo",
+                  
+                },
+              ],
+            },
+                {
+              type: "h2",
+              text: "Your Next Step",
+             
+            },     {
+              type: "para",
+              text: "Write down your goal, your monthly budget, and the three searches you most want to show up for. Take that note to any agency you’re considering, including MakeOlix, and compare the answers.",
+             
+            },
+            
+
+           
+            
+            
+
+           
+           
+            
+            
+          ],
+        },
+      },
+      {
+        type: "faq",
+        data: {
+          faqdata: [
+            {
+              id: 1,
+              question:
+                "I run a new small business. How long will SEO take to bring me customers?",
+              answer:
+                "Plan for four months to a year. Google’s advice on hiring an SEO gives this range for seeing benefits after changes begin. New websites and tough markets usually sit at the slower end.",
+            },
+            {
+              id: 2,
+              question:
+                "Can an SEO company promise me the number one spot on Google?",
+              answer:
+                "No. Google states that no one can guarantee a number one ranking. A good agency promises clear work and honest reporting, not a fixed position.",
+            },
+            {
+              id: 3,
+              question: "I have a small budget. Should I start with Google Ads or SEO?",
+              answer:
+                "Start with ads if you need leads now or want to test which offer sells. Start with SEO if you can wait and want traffic that doesn’t stop the day your ad budget does. If you can afford both, use what your ads teach you to pick SEO topics.",
+            },
+            {
+              id: 4,
+              question:
+                "What should I keep control of when I hire an SEO agency?",
+              answer:
+                "Keep your domain, website login, Google Business Profile, Analytics, and Search Console under your own accounts. Give the agency access as a user. If you part ways, your data and pages stay with you.",
+            },
+            {
+              id: 5,
+              question: "How do I check if my SEO is working without being a tech expert?",
+              answer:
+                "Look at four numbers each month: calls or form leads, sales from organic search, clicks in Search Console, and the searches that bring people in. Compare them with the same month last year if you can, because many businesses have busy and slow seasons.",
+            },
+          ],
+        },
+      },
+    ],
+    relatedblogs: [
+      {
+        slug: "10-best-e-commerce-seo-services-agencies",
+        image: "/blog-image-16-6-2026 (1).webp",
+        description:
+          "10 Best E-Commerce SEO Services Agencies to Grow Your Revenue in 2026",
+
+        buttonText: "Read More",
+        buttonHref: "/blog/10-best-e-commerce-seo-services-agencies",
+        buttonVariant: "",
+      },
+      {
+        slug: "5-top-seo-agencies-in-india-to-boost-your-productivity-in-2026",
+
+        image:
+          "/5-Top-SEO-Agencies-in-India-to-Boost-Your-Productivity-in-2025-MakeOlix-Consulting.webp",
+        description:
+          "5 Top SEO Agencies in India to Boost Your Productivity in 2025",
+        buttonText: "Read More",
+        buttonHref:
+          "/blog/5-top-seo-agencies-in-india-to-boost-your-productivity-in-2026",
+        buttonVariant: "",
+      },
+      {
+        slug: "want-more-traffic-sales",
+        image: "/Top-E-commerce-SEO-Agency-in-India-MakeOlix-Consulting.webp",
+        description:
+          "Want More Traffic & Sales? Partner with a Top E-commerce SEO Agency in India",
+        buttonText: "Read More",
+        buttonHref: "/blog/want-more-traffic-sales",
+        buttonVariant: "",
+      },
+    ],
+  },
 
  "seo-vs-performance-marketing-which-is-better-for-businesses-in-2026": {
     image: "/SEO vs Performance Marketing Which is Better for Businesses in 2026.webp",

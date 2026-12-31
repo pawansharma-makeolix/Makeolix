@@ -5,6 +5,22 @@ import Button from "../components/Button";
 const blogs = [
     {
     id: 1,
+    slug: "best-seo-agency-in-india",
+
+    desc: "SEO vs. Performance Marketing: Which is Better for Businesses in 2026?",
+    date: "Published: Dec 28, 2026",
+    
+    img: "/Global SEO Growth Workspace-100kb.webp",
+  },
+  
+
+
+
+
+
+
+  {
+    id: 2,
     slug: "seo-vs-performance-marketing-which-is-better-for-businesses-in-2026",
 
     desc: "SEO vs. Performance Marketing: Which is Better for Businesses in 2026?",
@@ -13,7 +29,7 @@ const blogs = [
     img: "/SEO vs Performance Marketing Which is Better for Businesses in 2026.webp",
   },
   {
-    id: 2,
+    id: 3,
     slug: "seo-vs-aeo-vs-geo-explained-how-each-strategy-works",
 
     desc: "SEO vs AEO vs GEO Explained: How Each Strategy Works",
@@ -21,15 +37,7 @@ const blogs = [
     
     img: "/Seo vs Aeo vs Geo - Makeolix Consulting.webp",
   },
-  {
-    id: 3,
-    slug: "which-are-the-top-ecommerce-seo-service-providers",
-
-    desc: "Which are the Top eCommerce SEO Service Providers?",
-    date: "Published: Sep 07, 2026",
-    
-    img: "/Which are the Top eCommerce SEO Service Providers - Makeolix consulting-.webp",
-  },
+ 
    
   
   

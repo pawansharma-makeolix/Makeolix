@@ -450,7 +450,7 @@ export default function NewYearHero() {
             ))}
           </div>
           <h4 className="text-[#ffd27a]"><Rich text={COPY.greeting} /></h4>
-          <h1 id="ny-title" className="mt-3 text-[var(--white)]"><Rich text={COPY.title} /></h1>
+          <h1 id="ny-title" className="mt-3 !leading-[1.3] text-[var(--white)]"><Rich text={COPY.title} /></h1>
           <p className="mx-auto mt-4 max-w-xl text-white/80 lg:mx-0"><Rich text={COPY.intro} /></p>
           <div className="mt-6 flex flex-wrap justify-center gap-4 lg:justify-start">
             <Button href="/contact-us">Plan my 2027</Button>

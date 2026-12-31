@@ -1480,7 +1480,22 @@ const BlogContent = ({ blocks = [] ,  blogDescription = "",}) => {
                                             "var(--text-muted)",
                                         }}
                                       >
-                                        {cell}
+                                       {typeof cell === "object" && cell.url ? (
+  <a
+    href={cell.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{
+      color: "#118ab2",
+      fontWeight: 700,
+      textDecoration: "underline",
+    }}
+  >
+    {cell.text}
+  </a>
+) : (
+  cell
+)}
                                       </td>
                                     )
                                   )}
